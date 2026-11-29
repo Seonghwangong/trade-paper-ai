@@ -1,0 +1,26 @@
+2026-11-29 09:00 Asia/Seoul weekend cloud development
+Base main/live7e52d1486b67b210d0ca31acbfd0ede25ff55094.
+Read latest/reporting-policy/runbook/AGENTS/release-handoff and preserved history.
+44c6c93 unavailable/unmerged;existing released fixes retained.
+Weekend development continues;results retained for next weekday summary.
+
+Reproduced:notes with EUR3유로 or KRW3원 (with normal spaces) treated equivalent
+explicit currency labels as conflicting,clearing prices and currency unnecessarily.
+Canonicalize both captured explicit labels using existing aliases before comparing.
+Keep dollar unspecified;USD/CAD plus 달러 still require review.Different currencies
+still blank their prices and currency.No inferred currency/conversion/other facts.
+
+Before3failed/4passed.Regression:EUR/유로,KRW/원,case preservation,real conflicts,
+ambiguous dollar,unchanged source and no invented date.
+Fresh fictional Cloud Chromium:AI consent unchecked,mode order_note,EUR and유로
+review correctly retains price/currency,explicit fictional-user current date and
+confirmation,Invoice EUR0.25 and Packing PDFs;health200;44protected hashes unchanged.
+QA:/workspace/work/note-currency-alias-qa.Full suite/final release evidence in latest.txt.
+
+No customer/existing test data changes,real AI/payment/purchase/mail/promotion,
+Mac dependency,new cost/service/security permission,new/local schedule changes.
+Render explicit confirmed workspace/service;autoDeploy yes/commit,no manual deploy.
+Rion official conversation list/read/send unavailable;private pending brief retained.
+Next:remaining note/import-review usability based on concrete failures.
+
+Full Python:2009passed,40deselected,9existing warnings in74.31s.

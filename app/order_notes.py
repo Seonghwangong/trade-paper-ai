@@ -58,10 +58,13 @@ def parse_order_note(text):
         if not quantity or not price or float(quantity) <= 0:
             unmatched.append(line)
             continue
-        currency = (match['before'] or match['after'] or '').upper()
-        # "dollar" has many currencies; the customer must specify which one.
-        currency = {'원': 'KRW', '유로': 'EUR', '달러': 'DOLLAR_UNSPECIFIED'}.get(currency, currency)
-        if match['before'] and match['after'] and match['before'].upper() != match['after'].upper():
+        # Compare the same explicit currency representation on both sides.
+        # "dollar" remains ambiguous and must never imply USD or CAD.
+        aliases = {'원': 'KRW', '유로': 'EUR', '달러': 'DOLLAR_UNSPECIFIED'}
+        before, after = (aliases.get((value or '').upper(), (value or '').upper())
+                         for value in (match['before'], match['after']))
+        currency = before or after
+        if before and after and before != after:
             currencies.add('CONFLICT')
         if currency:
             currencies.add(currency)

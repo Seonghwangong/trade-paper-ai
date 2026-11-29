@@ -153,3 +153,24 @@ def test_mixed_note_separators_preserve_unmatched_and_currency_review():
     assert draft['unmatched_lines'] == ['Unknown instruction']
     assert 'note_currency' in draft['warnings']
     assert draft['source_text'] == source
+
+
+@pytest.mark.parametrize('code,word,expected', [('EUR', '유로', 'EUR'), ('KRW', '원', 'KRW'), ('krw', '원', 'KRW')])
+def test_equivalent_explicit_currency_code_and_word_do_not_conflict(code, word, expected):
+    source = f'Fictional bolts 2 PCS at {code} 3 {word}'
+    draft = parse_order_note(source)
+    assert draft['fields']['currency'] == expected
+    assert draft['items'][0]['unit_price'] == '3'
+    assert 'note_currency' not in draft['warnings']
+    assert draft['fields']['invoice_date'] == ''
+    assert draft['source_text'] == source
+
+
+@pytest.mark.parametrize('code,word', [('USD', '유로'), ('EUR', '원'), ('USD', '달러'), ('CAD', '달러')])
+def test_different_or_unspecified_bilingual_currency_still_requires_review(code, word):
+    source = f'Fictional bolts 2 PCS at {code} 3 {word}'
+    draft = parse_order_note(source)
+    assert draft['fields']['currency'] == ''
+    assert draft['items'][0]['unit_price'] == ''
+    assert 'note_currency' in draft['warnings']
+    assert draft['source_text'] == source
