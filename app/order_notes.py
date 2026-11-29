@@ -45,12 +45,13 @@ def parse_order_note(text):
             if key == 'currency':
                 currencies.add(value.upper())
             continue
-        # A buyer label may be spoken without punctuation.
-        party = re.fullmatch(r'(?:거래처|수입자|buyer)\s+(.+)', line, re.I)
+        # A complete item such as "Buyer labels 2 PCS at USD 3" must not
+        # replace the buyer. Explicit colon-labelled metadata was handled above.
+        match = ITEM.fullmatch(line)
+        party = re.fullmatch(r'(?:거래처|수입자|buyer)\s+(.+)', line, re.I) if match is None else None
         if party and len(party[1]) <= 200:
             remember('buyer', party[1].strip())
             continue
-        match = ITEM.fullmatch(line)
         if not match or len(match['name']) > 200:
             unmatched.append(line)
             continue

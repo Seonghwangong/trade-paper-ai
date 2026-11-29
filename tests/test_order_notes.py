@@ -174,3 +174,33 @@ def test_different_or_unspecified_bilingual_currency_still_requires_review(code,
     assert draft['items'][0]['unit_price'] == ''
     assert 'note_currency' in draft['warnings']
     assert draft['source_text'] == source
+
+
+@pytest.mark.parametrize('name', ['Buyer labels', '거래처 라벨', '수입자 라벨'])
+def test_complete_item_grammar_precedes_unpunctuated_buyer_shorthand(name):
+    source = 'Buyer: Fictional Buyer\n' + name + ' 2 PCS at USD 3'
+    draft = parse_order_note(source)
+    assert draft['fields']['buyer'] == 'Fictional Buyer'
+    assert len(draft['items']) == 1
+    assert draft['items'][0]['name'] == name
+    assert draft['items'][0]['quantity'] == '2'
+    assert draft['items'][0]['unit_price'] == '3'
+    assert 'conflicting_buyer' not in draft['warnings']
+    assert draft['source_text'] == source
+
+
+@pytest.mark.parametrize('line,expected', [('Buyer Fictional Buyer', 'Fictional Buyer'),
+                                         ('거래처 가상 바이어', '가상 바이어'),
+                                         ('Buyer: Labels 2 PCS at USD 3', 'Labels 2 PCS at USD 3')])
+def test_real_buyer_labels_keep_existing_meaning(line, expected):
+    draft = parse_order_note(line)
+    assert draft['fields']['buyer'] == expected
+    assert draft['items'] == []
+
+
+def test_zero_quantity_item_is_unmatched_instead_of_changing_buyer():
+    line = 'Buyer labels 0 PCS at USD 3'
+    draft = parse_order_note('Buyer: Fictional Buyer\n' + line)
+    assert draft['fields']['buyer'] == 'Fictional Buyer'
+    assert draft['items'] == []
+    assert draft['unmatched_lines'] == [line]

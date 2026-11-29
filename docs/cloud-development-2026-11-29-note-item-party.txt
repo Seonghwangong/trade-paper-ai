@@ -1,0 +1,26 @@
+2026-11-29 15:00 Asia/Seoul weekend cloud development
+Base main/live ae5b341ad4e4b9c9a0038b3038a38a266d63e70e.
+Read latest/reporting-policy/runbook/AGENTS/release-handoff and preserved history.
+44c6c93 unavailable/unmerged;prior released fixes retained.Weekend final report queued.
+
+Reproduced:Buyer labels2PCS atUSD3 and Korean equivalents were read as unpunctuated
+buyer shorthand,discarding the item and conflicting with an explicit buyer label.
+Match complete supported item grammar before unpunctuated buyer shorthand.
+Explicit colon-labelled metadata keeps priority. Existing numeric validation still
+rejects zero quantities as unmatched,instead of overwriting the buyer.
+No fuzzy classification,guessed quantities/prices/customs/dates or AI/network parsing.
+
+Before4failed/3passed.Regression:English/Korean complete items retain explicit buyer,
+ordinary buyer shorthand/colon labels unchanged,invalid zero quantity visible.
+Fresh fictional Chromium:AI consent unchecked,modeorder_note,Buyer labels item and
+Fictional Buyer correct,explicit fictional-user date/confirmation,Invoice USD0.25
+and Packing PDFs;health200;44protected hashes unchanged.
+QA:/workspace/work/note-item-party-qa.Full suite/final release evidence in latest.txt.
+
+No customer/existing test data changes,real AI/payment/purchase/mail/promotion,
+Mac dependency,new cost/service/security permission,new/local schedule changes.
+Explicit Render workspace/service confirmed;autoDeploy yes/commit,no manual deploy.
+Rion official conversation list/read/send unavailable;private pending brief retained.
+Next:remaining note/review usability based on concrete reproduction.
+
+Full Python:2016passed,40deselected,9existing warnings in84.91s.
