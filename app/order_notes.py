@@ -7,7 +7,7 @@ MAX_NOTE = 8000
 NUM = r'(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,6})?|\.\d{1,6})'
 UNITS = {'개': 'PCS', 'pcs': 'PCS', 'pieces': 'PCS', 'piece': 'PCS',
          '세트': 'SET', 'sets': 'SET', 'set': 'SET', 'kg': 'KG',
-         '킬로그램': 'KG', '박스': 'CTN', 'cartons': 'CTN', 'ctn': 'CTN'}
+         '킬로그램': 'KG', '박스': 'CTN', 'carton': 'CTN', 'cartons': 'CTN', 'ctn': 'CTN'}
 UNIT = '|'.join(sorted(UNITS, key=len, reverse=True))
 ITEM = re.compile(
     rf'(?P<name>.+?)\s+(?P<quantity>{NUM})\s*(?P<unit>{UNIT})'

@@ -1,0 +1,25 @@
+2026-11-30 15:00 Asia/Seoul cloud development
+Base main/live7b9aea47e0a2529a724e64e107904d830a6ee061.
+Read latest/reporting-policy/runbook/AGENTS/release-handoff and preserved history.
+44c6c93 unavailable/unmerged;existing released fixes retained.Report every weekday run.
+Weekend summary already included in morning response;do not duplicate.
+
+Reproduced:order notes accept cartons/CTN but reject the explicit singular
+1carton;users must rewrite the same known unit.Add singular carton to existing
+CTN aliases.No guessing,carton-count calculation,weight assignment or conversion.
+Existing positive quantity,numeric precision,unmatched and currency review retained.
+
+Before6failed/4passed.Regression covers1/2carton and letter case,unrelated near
+spellings,invalid zero quantity,unchanged source/date/HS/origin.
+Fresh fictional Chromium:AI consent unchecked,modeorder_note,1carton atUSD.5
+review keeps1/CTN,explicit fictional-user current date/confirmation,saved Invoice
+USD0.50 and Packing PDFs;health200;44protected hashes unchanged.
+QA:/workspace/work/note-carton-qa.Full suite/final release evidence in latest.txt.
+
+No customer/existing test data changes,real AI/payment/purchase/mail/promotion,
+Mac dependency,new cost/service/security permission,new/local schedule changes.
+Explicit Render workspace/service confirmed;autoDeploy yes/commit,no manual deploy.
+Rion official conversation list/read/send unavailable;private pending brief retained.
+Next:remaining note/review usability based on actual failures.
+
+Full Python:2032passed,40deselected,9existing warnings in82.01s.

@@ -222,3 +222,27 @@ def test_supported_unit_case_still_maps_to_explicit_pieces(unit):
     draft = parse_order_note(f'Fictional labels 2 {unit} at USD 3')
     assert draft['items'][0]['unit'] == 'PCS'
     assert draft['unmatched_lines'] == []
+
+
+@pytest.mark.parametrize('unit', ['carton', 'Carton', 'CARTON'])
+@pytest.mark.parametrize('quantity', ['1', '2'])
+def test_singular_carton_note_retains_explicit_quantity_and_price(unit, quantity):
+    source = f'Fictional gloves {quantity} {unit} at USD 3'
+    draft = parse_order_note(source)
+    assert draft['items'] == [dict(name='Fictional gloves', quantity=quantity, unit_price='3',
+                                   unit='CTN', hs_code='', origin='')]
+    assert draft['fields']['currency'] == 'USD'
+    assert draft['fields']['invoice_date'] == ''
+    assert draft['unmatched_lines'] == []
+    assert draft['source_text'] == source
+
+
+@pytest.mark.parametrize('line', ['Fictional gloves 1 cartoon at USD 3',
+                                 'Fictional gloves 1 cartonnet at USD 3',
+                                 'Fictional gloves 1 carton(s) at USD 3',
+                                 'Fictional gloves 0 carton at USD 3'])
+def test_carton_near_matches_and_invalid_quantity_stay_unmatched(line):
+    draft = parse_order_note(line)
+    assert draft['items'] == []
+    assert draft['unmatched_lines'] == [line]
+    assert draft['source_text'] == line
