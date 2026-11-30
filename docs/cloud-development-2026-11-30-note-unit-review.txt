@@ -1,0 +1,28 @@
+2026-11-30 09:00 Asia/Seoul cloud development
+Base main/live87ef2134ca50e2ff175a32483955e4e29eaf57ca.
+Read latest/reporting-policy/weekend queue/runbook/AGENTS/release-handoff/history.
+44c6c93 unavailable/unmerged;existing released fixes retained.
+Weekday first-run summary includes verified weekend commits ae5b341 and87ef213;
+both had live/health/PDF evidence and no customer data changes.
+
+Reproduced:Unicode case-insensitive regex accepts lookalike unit spellings such
+as PİECES/PıECE/PCſ,but direct UNITS indexing raises KeyError and aborts the note.
+Resolve the unit with a guarded lookup;unmapped lines stay visible as unmatched
+rather than crashing or guessing a replacement.Other valid lines continue.
+Supported ASCII case/unit handling and numeric/currency/permission rules unchanged.
+
+Before3failed/3passed.Regression covers three Unicode variants,following valid
+items,original source/unmatched warnings,and ordinary PIECES/piece/PCS mapping.
+Fresh fictional Cloud Chromium:AI consent unchecked,modeorder_note,unmapped line
+visible in warnings/only supported item extracted;fictional user reviews and
+confirms supported item,current date;Invoice/Packing PDFs;health200;44hashes unchanged.
+This does not claim an unmapped item was automatically added or converted.
+QA:/workspace/work/note-unit-qa.Full suite/final release evidence in latest.txt.
+
+No real AI/payment/purchase/mail/promotion,customer/existing test data changes,
+Mac dependency,new cost/service/security permission,new/local schedule changes.
+Explicit Render workspace/service confirmed;autoDeploy yes/commit,no manual deploy.
+Rion official conversation list/read/send unavailable;private pending brief retained.
+Next:remaining note/review usability from actual failures,not inferred data.
+
+Full Python:2022passed,40deselected,9existing warnings in75.32s.

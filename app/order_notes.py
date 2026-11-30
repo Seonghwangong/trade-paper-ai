@@ -56,7 +56,10 @@ def parse_order_note(text):
             unmatched.append(line)
             continue
         quantity, price = number(match['quantity']), number(match['price'])
-        if not quantity or not price or float(quantity) <= 0:
+        # Unicode case-insensitive regex matches can include unmapped lookalikes.
+        # Keep such lines for review instead of failing the entire note.
+        unit = UNITS.get(match['unit'].lower())
+        if unit is None or not quantity or not price or float(quantity) <= 0:
             unmatched.append(line)
             continue
         # Compare the same explicit currency representation on both sides.
@@ -70,7 +73,7 @@ def parse_order_note(text):
         if currency:
             currencies.add(currency)
         items.append({'name': match['name'].strip(), 'quantity': quantity,
-                      'unit_price': price, 'unit': UNITS[match['unit'].lower()],
+                      'unit_price': price, 'unit': unit,
                       'hs_code': '', 'origin': ''})
         if len(items) > 100:
             raise ValueError('too_many_items')

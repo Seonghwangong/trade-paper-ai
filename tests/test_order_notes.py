@@ -204,3 +204,21 @@ def test_zero_quantity_item_is_unmatched_instead_of_changing_buyer():
     assert draft['fields']['buyer'] == 'Fictional Buyer'
     assert draft['items'] == []
     assert draft['unmatched_lines'] == [line]
+
+
+@pytest.mark.parametrize('unit', ['PİECES', 'PıECE', 'PCſ'])
+def test_unmapped_unicode_unit_stays_visible_without_breaking_other_items(unit):
+    line = f'Fictional labels 2 {unit} at USD 3'
+    source = line + '\nFictional bolts 1 PCS at USD 4'
+    draft = parse_order_note(source)
+    assert [item['name'] for item in draft['items']] == ['Fictional bolts']
+    assert draft['unmatched_lines'] == [line]
+    assert 'note_unmatched' in draft['warnings']
+    assert draft['source_text'] == source
+
+
+@pytest.mark.parametrize('unit', ['PIECES', 'piece', 'PCS'])
+def test_supported_unit_case_still_maps_to_explicit_pieces(unit):
+    draft = parse_order_note(f'Fictional labels 2 {unit} at USD 3')
+    assert draft['items'][0]['unit'] == 'PCS'
+    assert draft['unmatched_lines'] == []
