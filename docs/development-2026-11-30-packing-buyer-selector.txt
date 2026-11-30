@@ -1,0 +1,17 @@
+2026-11-30 Packing buyer selector correction
+Base: 3e5b2d28c4725550a543ed861b11b73add4afb87 (main and Render live verified before change).
+Confirmed defect: packing.html populated both seller and buyer selectors from /company-data.
+Fix: load buyer options from existing account-scoped /buyer-data; preserve seller company source.
+Only explicit selection fills buyer name/address/email. Loading, empty lists and failed requests leave invoice-derived/manual fields unchanged.
+Use textContent for master option labels rather than parsing names as HTML.
+No API/auth/schema/payment/data changes. Existing saved documents and signatures are untouched.
+
+Validation:
+Executed actual inline page JavaScript using JavaScriptCore and an isolated fake DOM/fetch.
+Same regression suite fails on previous source (wrong endpoint), then all 6 tests pass after fix.
+Covers endpoint separation, selected buyer fields, preserved invoice/manual values, literal markup in names,
+unavailable/malformed buyer lists, record indices and initialization before invoice prefill.
+Command for Node environments: node tests/test_packing_party_selects.js
+Local environment used system JavaScriptCore; Node was unavailable.
+No full Python rerun (no Python change), no authenticated production write or real browser end-to-end test.
+Release status and marketing handoff receipt are recorded privately after deployment verification.

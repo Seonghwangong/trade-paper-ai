@@ -1,0 +1,94 @@
+/* Run with node tests/test_packing_party_selects.js (or JavaScriptCore jsc). */
+const isNode = typeof require === "function";
+const read = isNode ? p => require("node:fs").readFileSync(p, "utf8") : readFile;
+const source = read("app/static/packing.html");
+const inline = source.match(/<script>\s*(let products = [\s\S]*?)<\/script>/)[1];
+const log = isNode ? console.log : print;
+function assert(ok, message) { if (!ok) throw new Error(message); }
+function setup(responses) {
+    const elements = {};
+    function element() { return {value:"", children:[], _html:"",
+        set innerHTML(value) { this._html=value; this.children=[]; },
+        get innerHTML() { return this._html; },
+        appendChild(child) { this.children.push(child); }}; }
+    for (const id of ["sellerCompanySelect","buyerCompanySelect","seller","seller_address",
+        "seller_email","seller_phone","buyer","buyer_address","buyer_email","invoice_no"])
+        elements[id] = element();
+    const requests=[], events=[], window={location:{search:""}};
+    const document={getElementById:id=>elements[id], querySelector:s=>elements[s.slice(1)],
+        querySelectorAll:()=>[], createElement:()=>element(), dispatchEvent:e=>events.push(e.type)};
+    const fetch=async url=>{
+        requests.push(url); const response=responses[url];
+        if(response instanceof Error) throw response;
+        return {ok:response?.ok!==false,json:async()=>response?.data};
+    };
+    const Event=function(type){this.type=type};
+    const api = new Function("document","fetch","window","Event",inline+
+        ";return {loadCompanies,loadBuyers:typeof loadBuyers === 'function' ? loadBuyers : async()=>{},selectSellerCompany,selectBuyerCompany};"
+    )(document,fetch,window,Event);
+    return {api,elements,requests,events,window};
+}
+const company={name:"Exporter",address:"Seller address",email:"seller@example.invalid"};
+const buyer={name:"Customer",address:"Buyer address",email:"buyer@example.invalid"};
+async function main(){
+    let count=0;
+    async function test(name, fn){await fn();count++;log("PASS "+name);}
+    await test("seller and buyer use their own account-scoped lists",async()=>{
+        const s=setup({"/company-data":{data:company},"/buyer-data":{data:[buyer]}});
+        await s.api.loadCompanies();await s.api.loadBuyers();
+        assert(s.requests.join(",")==="/company-data,/buyer-data","wrong endpoint");
+        assert(s.elements.sellerCompanySelect.children[0].textContent==="Exporter","wrong seller");
+        assert(s.elements.buyerCompanySelect.children[0].textContent==="Customer","wrong buyer");
+        s.elements.sellerCompanySelect.value="0";s.api.selectSellerCompany();
+        s.elements.buyerCompanySelect.value="0";s.api.selectBuyerCompany();
+        assert(s.elements.seller.value==="Exporter","seller overwritten");
+        assert(s.elements.buyer.value==="Customer","buyer selection not applied");
+        assert(s.elements.buyer_address.value==="Buyer address","buyer address lost");
+        assert(s.elements.buyer_email.value==="buyer@example.invalid","buyer email lost");
+        assert(s.events.length===2 && s.events.every(x=>x==="tp:prefill-complete"),"draft event missing");
+    });
+    await test("loading or placeholder selection preserves invoice-derived and edited fields",async()=>{
+        const s=setup({"/buyer-data":{data:[buyer]}});
+        s.elements.buyer.value="Invoice snapshot";s.elements.buyer_address.value="Historical address";
+        s.elements.buyer_email.value="snapshot@example.invalid";
+        await s.api.loadBuyers();s.api.selectBuyerCompany();
+        assert(s.elements.buyer.value==="Invoice snapshot","snapshot replaced automatically");
+        assert(s.elements.buyer_address.value==="Historical address","address replaced automatically");
+        assert(s.elements.buyer_email.value==="snapshot@example.invalid","email replaced automatically");
+        assert(s.events.length===0,"loading must not trigger field change");
+    });
+    await test("master names are rendered as text, including markup and ampersands",async()=>{
+        const name='<img src=x onerror=alert(1)> & Buyer';
+        const s=setup({"/buyer-data":{data:[{name}]},"/company-data":{data:{name}}});
+        await s.api.loadBuyers();await s.api.loadCompanies();
+        for(const id of ["buyerCompanySelect","sellerCompanySelect"]){
+            assert(!s.elements[id].innerHTML.includes("<img"),"name parsed as markup");
+            assert(s.elements[id].children[0].textContent===name,"name changed");
+        }
+    });
+    await test("unavailable or malformed buyer lists preserve existing form values",async()=>{
+        for(const response of [new Error("offline"),{ok:false,data:[buyer]},
+            {data:{detail:"Login required"}},{data:null},{data:[]}]){
+            const s=setup({"/buyer-data":response});s.elements.buyer.value="Existing buyer";
+            await s.api.loadBuyers();
+            assert(s.elements.buyerCompanySelect.children.length===0,"invalid options shown");
+            assert(s.elements.buyer.value==="Existing buyer","failure cleared buyer");
+        }
+    });
+    await test("skipping invalid records preserves the selected record index",async()=>{
+        const s=setup({"/buyer-data":{data:[null,{},buyer]}});
+        await s.api.loadBuyers();
+        assert(s.elements.buyerCompanySelect.children.length===1,"invalid record displayed");
+        assert(s.elements.buyerCompanySelect.children[0].value==="2","index changed");
+        s.elements.buyerCompanySelect.value="2";s.api.selectBuyerCompany();
+        assert(s.elements.buyer.value==="Customer","wrong record selected");
+    });
+    await test("page initialization loads buyers before invoice prefill",async()=>{
+        const s=setup({});
+        const init=s.window.onload.toString();
+        assert(init.includes("await loadBuyers()"),"buyer list never loaded");
+        assert(init.indexOf("await loadBuyers()")<init.indexOf("loadInvoiceData()"),"prefill order changed");
+    });
+    log(count+" tests passed");
+}
+main().catch(error=>{log("FAIL "+String(error)+"\n"+String(error.stack||""));if(isNode) process.exitCode=1;else quit(1);});

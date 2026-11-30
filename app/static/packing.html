@@ -171,6 +171,7 @@ button{
 <script>
 let products = [];
 let companies = [];
+let buyers = [];
 let selectedInvoiceNo = "";
 
 function setValueIfExists(selector, value){
@@ -211,18 +212,40 @@ async function loadCompanies(){
     }
 
     const sellerSelect = document.getElementById("sellerCompanySelect");
-    const buyerSelect = document.getElementById("buyerCompanySelect");
     sellerSelect.innerHTML = '<option value="">Select Seller Company</option>';
-    buyerSelect.innerHTML = '<option value="">Select Buyer Company</option>';
 
     companies.forEach((company, index)=>{
         if(company && (company.name || company.address || company.email || company.phone)){
             const name = company.name || "Company";
-            sellerSelect.innerHTML += `<option value="${index}">${name}</option>`;
-            buyerSelect.innerHTML += `<option value="${index}">${name}</option>`;
+            const option = document.createElement("option");
+            option.value = String(index);
+            option.textContent = name;
+            sellerSelect.appendChild(option);
         }
     });
 
+}
+
+async function loadBuyers(){
+    try{
+        const response = await fetch("/buyer-data");
+        if(!response.ok) throw new Error("Buyer list unavailable");
+        const data = await response.json();
+        buyers = Array.isArray(data) ? data : [];
+    }catch(e){
+        buyers = [];
+    }
+
+    const buyerSelect = document.getElementById("buyerCompanySelect");
+    buyerSelect.innerHTML = '<option value="">Select Buyer Company</option>';
+    buyers.forEach((buyer, index)=>{
+        if(buyer && buyer.name){
+            const option = document.createElement("option");
+            option.value = String(index);
+            option.textContent = buyer.name;
+            buyerSelect.appendChild(option);
+        }
+    });
 }
 
 function fillCompanyFields(prefix, company){
@@ -244,7 +267,7 @@ function selectBuyerCompany(){
     const index = document.getElementById("buyerCompanySelect").value;
     if(index === "") return;
 
-    fillCompanyFields("buyer", companies[index] || {});
+    fillCompanyFields("buyer", buyers[index] || {});
 }
 
 function addItem(){
@@ -390,6 +413,7 @@ function getPackingData(){
 
 window.onload = async function(){
     await loadCompanies();
+    await loadBuyers();
     await loadProducts();
     await loadInvoiceOptions();
 
