@@ -24,7 +24,7 @@ function setup(responses) {
     };
     const Event=function(type){this.type=type};
     const api = new Function("document","fetch","window","Event",inline+
-        ";return {loadCompanies,loadBuyers:typeof loadBuyers === 'function' ? loadBuyers : async()=>{},selectSellerCompany,selectBuyerCompany};"
+        ";return {loadInvoiceOptions,loadCompanies,loadBuyers:typeof loadBuyers === 'function' ? loadBuyers : async()=>{},selectSellerCompany,selectBuyerCompany};"
     )(document,fetch,window,Event);
     return {api,elements,requests,events,window};
 }
@@ -88,6 +88,19 @@ async function main(){
         const init=s.window.onload.toString();
         assert(init.includes("await loadBuyers()"),"buyer list never loaded");
         assert(init.indexOf("await loadBuyers()")<init.indexOf("loadInvoiceData()"),"prefill order changed");
+    });
+    await test("invoice option labels preserve literal buyer text and source values",async()=>{
+        const name='Buyer <West> &copy; & Co.';
+        const s=setup({"/invoices":{data:[{invoice_no:"INV-1",buyer:name},{invoice_no:"INV-2"}]}});
+        s.elements.buyer.value="Manual buyer";
+        await s.api.loadInvoiceOptions();
+        const options=s.elements.invoice_no.children;
+        assert(options.length===2,"invoice options missing");
+        assert(options[0].value==="INV-1","source invoice value changed");
+        assert(options[0].textContent==="INV-1 - "+name,"buyer text interpreted as HTML");
+        assert(options[1].textContent==="INV-2 - ","empty buyer label changed");
+        assert(!s.elements.invoice_no.innerHTML.includes("<West>"),"buyer markup inserted");
+        assert(s.elements.buyer.value==="Manual buyer","loading options changed party fields");
     });
     log(count+" tests passed");
 }

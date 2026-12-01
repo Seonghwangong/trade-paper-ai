@@ -1,0 +1,27 @@
+2026-12-01 09:00 Asia/Seoul cloud development
+Base main/live0936fa29fc3e28512b57455d2eb4cb08219a16f3.
+Read latest/reporting-policy/runbook/AGENTS/release-handoff/preserved history.
+Read intervening0936fa2 and its development handoff;keep the new account-scoped
+saved-buyer selector and invoice/manual party preservation unchanged.
+44c6c93 unavailable/unmerged;prior released fixes retained.Report every weekday run.
+
+Reproduced:invoice options interpolated buyer data into innerHTML. Literal angle
+brackets/entity-like text could disappear/change in the Packing invoice selector.
+Create option nodes and assign source invoice number/value and label via textContent.
+No invoice/party data rewriting,automatic buyer selection or backend changes.
+
+Before:new option regression failed,prior6party tests passed. After:7JS tests pass
+including literal buyer text,source values,empty buyer and manual-field preservation.
+Fresh fictional Cloud Chromium:Buyer<West>&copy;&Co. remains literal;new saved-buyer
+options load,explicit selection works,and reloading Invoice restores its snapshot.
+Complete Packing from that source;both PDFs retain literal buyer;original Invoice
+bytes and44protected hashes unchanged;health200.
+QA:/workspace/work/packing-invoice-label-qa. No full Python rerun:HTML-only change,
+existing JS suite and authenticated browser save/PDF behavior verified directly.
+Final commit/main/live/post-live health evidence in development-runs/latest.txt.
+
+No customer/existing test data changes,real AI/payment/purchase/mail/promotion,
+Mac dependency,new cost/service/security permission,new/local schedule changes.
+Explicit Render workspace/service confirmed;autoDeploy yes/commit,no manual deploy.
+Rion official conversation list/read/send unavailable;private pending brief retained.
+Next:remaining practical company/buyer/item-to-document usability from concrete failures.
