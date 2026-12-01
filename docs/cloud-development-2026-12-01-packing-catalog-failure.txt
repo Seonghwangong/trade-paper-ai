@@ -1,0 +1,27 @@
+2026-12-01 15:00 Asia/Seoul cloud development
+Base main/livea7f2be4509b8178a48e421e08d8c18b1c8651a6d.
+Read latest/reporting-policy/runbook/AGENTS/release-handoff and preserved history.
+44c6c93 unavailable/unmerged;0936fa2 buyer selectors and a7f2be4 literal labels retained.
+
+Reproduced:loadProducts accepted error responses/non-array JSON as a product list.
+A malformed object then failed forEach during initialization before Invoice prefill;
+an error response containing an array could offer invalid choices.
+Check HTTP success and array shape,otherwise use an empty optional catalog.
+Invoice-derived fields/direct entry remain usable.No source data or catalog mutation.
+Valid catalog/party selectors and product metadata labels unchanged.
+
+Before:new catalog failure regression failed.After9JS tests pass,covering network
+failure,HTTP error,object/null payload,continued invoice options,manual parties,
+valid saved-product choices and all existing buyer/literal-label tests.
+Fresh fictional Chromium:mock product lookup503,Invoice and saved buyers still load,
+manual name/quantity editable,complete Packing,both PDFs,zero page errors;
+source Invoice bytes and44protected hashes unchanged;health200.
+QA:/workspace/work/packing-catalog-qa.No full Python rerun for HTML-only change;
+relevant JS and authenticated browser save/PDF verified directly.
+Final commit/main/live/post-live health evidence in development-runs/latest.txt.
+
+No customer/existing test data changes,real AI/payment/purchase/mail/promotion,
+Mac dependency,new cost/service/security permission,new/local schedule changes.
+Explicit Render workspace/service confirmed;autoDeploy yes/commit,no manual deploy.
+Rion official conversation list/read/send unavailable;private pending brief retained.
+Next:remaining practical company/buyer/item-to-document usability from actual failures.

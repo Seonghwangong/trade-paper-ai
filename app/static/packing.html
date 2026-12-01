@@ -184,7 +184,9 @@ function setValueIfExists(selector, value){
 async function loadProducts(){
     try{
         const response = await fetch("/product-data");
-        products = await response.json();
+        if(!response.ok) throw new Error("Product list unavailable");
+        const data = await response.json();
+        products = Array.isArray(data) ? data : [];
     }catch(e){
         products = [];
     }

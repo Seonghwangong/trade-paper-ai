@@ -11,12 +11,12 @@ function setup(responses) {
         set innerHTML(value) { this._html=value; this.children=[]; },
         get innerHTML() { return this._html; },
         appendChild(child) { this.children.push(child); }}; }
-    for (const id of ["sellerCompanySelect","buyerCompanySelect","seller","seller_address",
+    for (const id of ["productSelect","sellerCompanySelect","buyerCompanySelect","seller","seller_address",
         "seller_email","seller_phone","buyer","buyer_address","buyer_email","invoice_no"])
         elements[id] = element();
     const requests=[], events=[], window={location:{search:""}};
     const document={getElementById:id=>elements[id], querySelector:s=>elements[s.slice(1)],
-        querySelectorAll:()=>[], createElement:()=>element(), dispatchEvent:e=>events.push(e.type)};
+        querySelectorAll:s=>s===".productSelect"?[elements.productSelect]:[], createElement:()=>element(), dispatchEvent:e=>events.push(e.type)};
     const fetch=async url=>{
         requests.push(url); const response=responses[url];
         if(response instanceof Error) throw response;
@@ -24,7 +24,7 @@ function setup(responses) {
     };
     const Event=function(type){this.type=type};
     const api = new Function("document","fetch","window","Event",inline+
-        ";return {loadInvoiceOptions,loadCompanies,loadBuyers:typeof loadBuyers === 'function' ? loadBuyers : async()=>{},selectSellerCompany,selectBuyerCompany};"
+        ";return {loadProducts,loadInvoiceOptions,loadCompanies,loadBuyers:typeof loadBuyers === 'function' ? loadBuyers : async()=>{},selectSellerCompany,selectBuyerCompany};"
     )(document,fetch,window,Event);
     return {api,elements,requests,events,window};
 }
@@ -101,6 +101,24 @@ async function main(){
         assert(options[1].textContent==="INV-2 - ","empty buyer label changed");
         assert(!s.elements.invoice_no.innerHTML.includes("<West>"),"buyer markup inserted");
         assert(s.elements.buyer.value==="Manual buyer","loading options changed party fields");
+    });
+    await test("unavailable product catalog leaves manual and invoice work usable",async()=>{
+        for(const response of [new Error("offline"),{ok:false,data:[{name:"Stale error payload"}]},
+            {data:{detail:"Unavailable"}},{data:null}]){
+            const s=setup({"/product-data":response,"/invoices":{data:[{invoice_no:"INV-1",buyer:"Buyer"}]}});
+            s.elements.buyer.value="Invoice buyer";
+            await s.api.loadProducts();
+            await s.api.loadInvoiceOptions();
+            assert(s.elements.productSelect.children.length===0,"invalid catalog choices displayed");
+            assert(s.elements.invoice_no.children[0].value==="INV-1","invoice loading interrupted");
+            assert(s.elements.buyer.value==="Invoice buyer","catalog failure replaced party fields");
+        }
+    });
+    await test("valid saved product choices still load with their explicit labels",async()=>{
+        const s=setup({"/product-data":{data:[{name:"Gloves",hs_code:"TEST",origin:"Fictional",unit:"PAIR"}]}});
+        await s.api.loadProducts();
+        assert(s.elements.productSelect.children[0].value==="0","product choice index changed");
+        assert(s.elements.productSelect.children[0].textContent==="Gloves · HS TEST · Fictional · PAIR","product label changed");
     });
     log(count+" tests passed");
 }
