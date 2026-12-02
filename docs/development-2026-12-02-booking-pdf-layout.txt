@@ -1,0 +1,21 @@
+2026-12-02 Booking PDF layout correction
+Base main/live: 4a31c02fa765a1311091715bf95bbb59fc0865b1.
+Reproduced: party/contact rows overlapped transport due to fixed y offset.
+Long values also left following field labels at the shrunken value font size.
+Some item counts placed the signature line in/too near the totals panel.
+
+Changed only PDF layout: derive transport/table positions from preceding rows,
+restore each field label font, separate labels from values, reserve final totals/signature space.
+Pagination may add a final summary page when needed. Existing records, PDF fields, totals,
+account filtering and document routes unchanged. Previously downloaded PDFs are unchanged;
+request a new PDF for the corrected layout.
+
+Validation: 13 focused tests generate real PDFs with production renderer functions,
+using isolated AST loading to avoid application storage/auth startup.
+Before: 8 failed, 5 passed. After: 13 passed.
+Counts include 0/1/18/40 and final-block page-boundary cases; preserve each item exactly once,
+totals/signature once, private account ID omitted, input data unchanged.
+Poppler-rendered all seven pages from 1/12/40-item fictional samples; visually checked final layout.
+Python syntax compiled. Full application suite and authenticated production write not run.
+No customer/test records, payments, AI calls, email, or schedules changed.
+Commit/deployment/health and Rion handoff receipts stored in private outputs.

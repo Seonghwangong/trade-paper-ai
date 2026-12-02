@@ -943,8 +943,9 @@ def create_booking_pdf_buffer(payload):
             x = 48 if idx % 2 == 0 else 318
             if idx and idx % 2 == 0:
                 y -= 16
+            pdf.setFont(TP_UNICODE, 9)
             pdf.drawString(x, y, f"{label}:")
-            draw_text_fit(pdf, value, x + 82, y, 150, size=9)
+            draw_text_fit(pdf, value, x + 90, y, 142, size=9)
         transport = [
             ("Carrier", payload.get("carrier", "")), ("Vessel", payload.get("vessel", "")),
             ("Voyage No", payload.get("voyage_no", "")), ("Container", f"{payload.get('container_count','')} x {payload.get('container_type','')}".strip()),
@@ -953,13 +954,16 @@ def create_booking_pdf_buffer(payload):
             ("POL", payload.get("port_of_loading", "")), ("POD", payload.get("port_of_discharge", "")),
             ("Delivery", payload.get("place_of_delivery", "")),
         ]
-        y2 = height - 210
+        # Place transport below the final party/contact row, not at a fixed offset.
+        y2 = y - 26
         for idx, (label, value) in enumerate(transport):
             x = 48 if idx % 2 == 0 else 318
             if idx and idx % 2 == 0:
                 y2 -= 16
+            pdf.setFont(TP_UNICODE, 9)
             pdf.drawString(x, y2, f"{label}:")
-            draw_text_fit(pdf, value, x + 82, y2, 150, size=9)
+            draw_text_fit(pdf, value, x + 90, y2, 142, size=9)
+        return y2 - 40  # table bottom: leave space above its 24-point heading
 
     def table_header(y):
         pdf.setFillColor(navy)
@@ -970,8 +974,7 @@ def create_booking_pdf_buffer(payload):
             pdf.drawString(x, y + 8, label)
         pdf.setFillColor(colors.black)
 
-    header()
-    table_start_y = height - 360
+    table_start_y = header()
     y = table_start_y
     table_header(y)
     y -= 20
@@ -979,8 +982,7 @@ def create_booking_pdf_buffer(payload):
         if y < 130:
             footer()
             pdf.showPage()
-            header()
-            y = table_start_y
+            y = header()
             table_header(y)
             y -= 20
         pdf.setStrokeColor(border)
@@ -993,11 +995,11 @@ def create_booking_pdf_buffer(payload):
         draw_text_fit(pdf, item.get("net_weight", ""), 412, y + 4, 66, size=8)
         draw_text_fit(pdf, item.get("gross_weight", ""), 492, y + 4, 58, size=8)
         y -= 22
-    if y < 170:
+    # Reserve the complete totals, signature and footer area on the final page.
+    if y < 230:
         footer()
         pdf.showPage()
-        header()
-        y = table_start_y
+        y = header()
     summary_y = y - 90
     pdf.setFillColor(navy)
     pdf.roundRect(335, summary_y, 220, 78, 8, stroke=0, fill=1)
