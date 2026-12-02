@@ -1,0 +1,9 @@
+2026-12-02 09:00 Asia/Seoul — Packing invoice selection race
+Base: origin/main 459ad46cba22b71a6b60d27ce9548dd0c8c3ec91, matching Render live at start.
+Reproduced: select A then B; B response arrives first, then stale A overwrites buyer and source invoice while dropdown displays B.
+Change: each selection increments a request generation, including clearing selection; only the latest generation applies its result. A→B→A also rejects the original A request.
+Preserved existing buyer catalog, literal option labels, optional product catalog fallback, layout and source snapshots.
+Validation: baseline regression fails with 'old response overwrote newer buyer'. Updated JavaScript suite 12 passed, covering late response, cleared selection and repeated A selection.
+Real Chromium with fresh fictional account: held first /invoices response until B applied, then released A. Buyer, dropdown and submitted source remained B; saved Packing used B. Both invoice and Packing PDFs returned 200 and contained literal buyer text. Source invoice bytes unchanged; 44 protected files unchanged by SHA256.
+No production data writes, real AI, payment, mail or marketing. HTML-only change; full Python backend suite not rerun. git diff --check passed.
+Production deploy/health evidence and internal handoff outcome are retained in private dated development-run records after commit; this file does not assert deployment completion.

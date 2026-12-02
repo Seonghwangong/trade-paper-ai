@@ -173,6 +173,7 @@ let products = [];
 let companies = [];
 let buyers = [];
 let selectedInvoiceNo = "";
+let invoiceLoadVersion = 0;
 
 function setValueIfExists(selector, value){
     const element = document.querySelector(selector);
@@ -336,12 +337,14 @@ async function loadInvoiceOptions(){
 }
 
 async function loadInvoiceData(){
+    const requestVersion = ++invoiceLoadVersion;
     const invoiceNo = document.getElementById("invoice_no").value;
     selectedInvoiceNo = "";
     if(!invoiceNo) return;
 
     const response = await fetch("/invoices");
     const invoices = await response.json();
+    if(requestVersion !== invoiceLoadVersion) return;
     const invoice = invoices.find(inv => inv.invoice_no === invoiceNo);
     if(!invoice) return;
     selectedInvoiceNo = invoice.invoice_no;

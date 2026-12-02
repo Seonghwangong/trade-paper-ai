@@ -11,7 +11,7 @@ function setup(responses) {
         set innerHTML(value) { this._html=value; this.children=[]; },
         get innerHTML() { return this._html; },
         appendChild(child) { this.children.push(child); }}; }
-    for (const id of ["productSelect","sellerCompanySelect","buyerCompanySelect","seller","seller_address",
+    for (const id of ["items_area","productSelect","sellerCompanySelect","buyerCompanySelect","seller","seller_address",
         "seller_email","seller_phone","buyer","buyer_address","buyer_email","invoice_no"])
         elements[id] = element();
     const requests=[], events=[], window={location:{search:""}};
@@ -20,11 +20,12 @@ function setup(responses) {
     const fetch=async url=>{
         requests.push(url); const response=responses[url];
         if(response instanceof Error) throw response;
+        if(typeof response === "function") return response();
         return {ok:response?.ok!==false,json:async()=>response?.data};
     };
     const Event=function(type){this.type=type};
     const api = new Function("document","fetch","window","Event",inline+
-        ";return {loadProducts,loadInvoiceOptions,loadCompanies,loadBuyers:typeof loadBuyers === 'function' ? loadBuyers : async()=>{},selectSellerCompany,selectBuyerCompany};"
+        ";addItem=()=>{};return {loadInvoiceData,getPackingData,loadProducts,loadInvoiceOptions,loadCompanies,loadBuyers:typeof loadBuyers === 'function' ? loadBuyers : async()=>{},selectSellerCompany,selectBuyerCompany};"
     )(document,fetch,window,Event);
     return {api,elements,requests,events,window};
 }
@@ -119,6 +120,42 @@ async function main(){
         await s.api.loadProducts();
         assert(s.elements.productSelect.children[0].value==="0","product choice index changed");
         assert(s.elements.productSelect.children[0].textContent==="Gloves · HS TEST · Fictional · PAIR","product label changed");
+    });
+    await test("late invoice selection responses cannot overwrite a newer choice",async()=>{
+        const pending=[];
+        const s=setup({"/invoices":()=>new Promise(resolve=>pending.push(resolve))});
+        const rows=[{invoice_no:"A",buyer:"Buyer A",items:[]},{invoice_no:"B",buyer:"Buyer B",items:[]}];
+        s.elements.invoice_no.value="A";const first=s.api.loadInvoiceData();
+        s.elements.invoice_no.value="B";const second=s.api.loadInvoiceData();
+        pending[1]({json:async()=>rows});await second;
+        pending[0]({json:async()=>rows});await first;
+        assert(s.elements.buyer.value==="Buyer B","old response overwrote newer buyer");
+        assert(s.api.getPackingData().invoice_no==="B","source invoice identity diverged");
+        assert(s.events.length===1,"stale response emitted prefill event");
+    });
+    await test("clearing invoice choice invalidates an outstanding response",async()=>{
+        let resolve;
+        const s=setup({"/invoices":()=>new Promise(done=>{resolve=done})});
+        s.elements.buyer.value="Manual buyer";
+        s.elements.invoice_no.value="A";const first=s.api.loadInvoiceData();
+        s.elements.invoice_no.value="";await s.api.loadInvoiceData();
+        resolve({json:async()=>[{invoice_no:"A",buyer:"Buyer A",items:[]}]});await first;
+        assert(s.elements.buyer.value==="Manual buyer","cleared choice changed manual fields");
+        assert(s.api.getPackingData().invoice_no==="","cleared source restored");
+        assert(s.events.length===0,"cleared choice emitted prefill event");
+    });
+    await test("A to B to A uses only the latest request for A",async()=>{
+        const pending=[];
+        const s=setup({"/invoices":()=>new Promise(resolve=>pending.push(resolve))});
+        s.elements.invoice_no.value="A";const first=s.api.loadInvoiceData();
+        s.elements.invoice_no.value="B";const second=s.api.loadInvoiceData();
+        s.elements.invoice_no.value="A";const third=s.api.loadInvoiceData();
+        pending[2]({json:async()=>[{invoice_no:"A",buyer:"Current A",items:[]}]});await third;
+        pending[0]({json:async()=>[{invoice_no:"A",buyer:"Stale A",items:[]}]});await first;
+        pending[1]({json:async()=>[{invoice_no:"B",buyer:"Buyer B",items:[]}]});await second;
+        assert(s.elements.buyer.value==="Current A","stale request replaced latest data");
+        assert(s.api.getPackingData().invoice_no==="A","current source changed");
+        assert(s.events.length===1,"stale requests emitted prefill events");
     });
     log(count+" tests passed");
 }
