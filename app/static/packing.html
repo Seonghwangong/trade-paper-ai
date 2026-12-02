@@ -198,6 +198,7 @@ async function loadProducts(){
 function fillProductSelect(select){
     select.innerHTML = '<option value="">Select Product Master</option>';
     products.forEach((product, index)=>{
+        if(!product || typeof product !== "object" || typeof product.name !== "string" || !product.name.trim()) return;
         const option = document.createElement('option');
         option.value = String(index);
         option.textContent = [product.name, product.hs_code && 'HS ' + product.hs_code, product.origin, product.unit].filter(Boolean).join(' · ');
@@ -368,7 +369,8 @@ async function loadInvoiceData(){
             const card = cards[cards.length - 1];
 
             const index = products.findIndex(p =>
-                (p.name || "").toLowerCase() === (item.name || "").toLowerCase()
+                p && typeof p.name === "string" &&
+                p.name.toLowerCase() === (item.name || "").toLowerCase()
             );
 
             card.querySelector(".item").value = item.name || "";

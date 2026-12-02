@@ -121,6 +121,15 @@ async function main(){
         assert(s.elements.productSelect.children[0].value==="0","product choice index changed");
         assert(s.elements.productSelect.children[0].textContent==="Gloves · HS TEST · Fictional · PAIR","product label changed");
     });
+    await test("invalid product records do not block invoice loading or valid choices",async()=>{
+        const s=setup({"/product-data":{data:[null,{name:"Gloves",unit:"PAIR"},false,{},"invalid"]},"/invoices":{data:[{invoice_no:"SAFE",buyer:"Buyer"}]}});
+        await s.api.loadProducts();await s.api.loadInvoiceOptions();
+        const options=s.elements.productSelect.children;
+        assert(options.length===1,"invalid product became a selectable choice");
+        assert(options[0].value==="1","valid product index changed");
+        assert(options[0].textContent==="Gloves · PAIR","valid product label changed");
+        assert(s.elements.invoice_no.children[0].value==="SAFE","invoice initialization stopped");
+    });
     await test("late invoice selection responses cannot overwrite a newer choice",async()=>{
         const pending=[];
         const s=setup({"/invoices":()=>new Promise(resolve=>pending.push(resolve))});

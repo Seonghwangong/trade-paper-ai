@@ -1,0 +1,8 @@
+2026-12-02 15:00 Asia/Seoul cloud development
+Base/main/live:11487f4750b3c0472c8627704010b6c722d63aa4; preserved concurrent Booking PDF release and morning invoice request generation fix.
+Defect: /product-data returning an array containing null causes fillProductSelect to throw, stopping invoice initialization. Guarding only dropdown rendering still allowed products.findIndex to throw during invoice source prefill. Reproduced both failures with isolated data.
+Fix: skip invalid/unnamed product choices without reindexing the source array; guard name lookup during invoice matching. Valid choice retains original index; source invoice data is not changed.
+Validation: baseline JS regression fails. Final JS13 passed, including mixed [null,valid,false,empty object,string] and stable selection index. Initial browser caught the second null-name error; final fresh Chromium completed invoice→Packing→both PDFs with same malformed catalog, zero page errors, original invoice bytes unchanged,44protected file hashes unchanged. Browser assertions also preserve literal buyer labels and saved buyer selection. Artifacts privately under /workspace/work/packing-product-record-qa.
+HTML-only change; full Python suite not rerun. No production document writes, real AI/payment/mail/promotion, schedule or service configuration changes. git diff --check passed.
+Saved startup/reporting instructions read. c8fd3c6/23dbe5b preserved;44c6c93 not available locally, prior recorded limitation retained; not recreated.
+Final commit/push/Render health and pending internal handoff evidence stored in private dated development records; deployment is not asserted by this precommit report.
