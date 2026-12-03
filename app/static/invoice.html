@@ -114,8 +114,14 @@ function getPiNoFromUrl(){
 }
 
 async function loadProducts(){
-    const response = await fetch("/product-data");
-    products = await response.json();
+    try{
+        const response = await fetch("/product-data");
+        if(!response.ok) throw new Error("Product list unavailable");
+        const data = await response.json();
+        products = Array.isArray(data) ? data : [];
+    }catch(e){
+        products = [];
+    }
 
     const select = document.getElementById("product1");
     select.innerHTML = '<option value="">Select Product Master</option>';

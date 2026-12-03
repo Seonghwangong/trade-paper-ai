@@ -1,0 +1,7 @@
+2026-12-04 09:00 Asia/Seoul cloud execution
+Actual shell clock Dec4KST despite invocation metadata Dec3UTC. Previous record Dec3PM; separate run, not duplicate. Latest main and Render live65cfde1369e227a53eef07a00936e8949d540cb8. Read latest/reporting-policy/runbook/AGENTS/handoff; preserve prior fixes and saved commit limitations.
+Defect: Invoice loadProducts throws on network failure or non-array payload and accepts non-OK payloads. This interrupts subsequent setup/proforma initialization. Existing Packing catalog fallback was a different route and remains unchanged.
+Fix: isolate optional catalog fetch, require successful response and array data, use empty choices on failure. Manual fields remain untouched, later initialization proceeds. No guessed quantities/weights/customs/dates.
+Baseline focused regression fails; final focused2 +setup prefill10 +company-label1 =13 tests pass. Actual fresh Chromium mock /product-data503: setup fills sole fictional saved buyer while product/quantity remain blank; manual Invoice→Packing save, both PDFs200/readable,zero page errors; original Invoice bytes and44protected file hashes unchanged. QA private /workspace/work/invoice-catalog-qa.
+Frontend HTML-only; full Python suite not rerun. No production/customer/existingtest writes,realAI/payment/mail/promotion,newcost/service/security/schedule or local execution. git diff --check passed.
+Final commit/push/live/health and internal handoff status retained in private dated records,not asserted by this precommit report.
