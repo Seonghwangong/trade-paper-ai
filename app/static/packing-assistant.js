@@ -61,7 +61,9 @@
     };
     button('Load saved packing settings','저장한 포장 기준 불러오기',async()=>{
       await ready; const key=identity(row);
-      const match=saved.find(s=>Object.keys(key).every(k=>String(s[k]||'').trim()===key[k]));
+      const matches=saved.filter(s=>s && Object.keys(key).every(k=>String(s[k]||'').trim()===key[k]));
+      if(matches.length>1) {status.textContent=text('Multiple saved settings match this item. Check and enter the actual packing settings.','이 품목에 일치하는 포장 기준이 여러 개입니다. 실제 포장 기준을 확인해 직접 입력해 주세요.');return;}
+      const match=matches[0];
       if(!match) {status.textContent=text('No saved settings for this item.','이 품목에 저장된 포장 기준이 없습니다.');return;}
       Object.keys(inputs).forEach(k=>{inputs[k].value=match[k];});
       refreshReview();

@@ -29,6 +29,15 @@ async function run(records, beforeResolve){
  h=await run([defaults],inputs=>{inputs.units_per_carton.value='42';inputs.units_per_carton.dispatchEvent({type:'input'});});assert.equal(h.inputs.units_per_carton.value,'42');assert.equal(h.inputs.net_per_unit.value,'');
  for(const records of [[],[defaults,{...defaults,units_per_carton:50}],[{...defaults,origin:'US'}],[{...defaults,units_per_carton:0}],[{...defaults,net_per_unit:null}]]){h=await run(records);assert.equal(h.inputs.units_per_carton.value,'');}
  h=await run([defaults]);h.inputs.net_per_unit.value='.7';h.inputs.net_per_unit.dispatchEvent({type:'input'});h.fields.name.value='Different';h.row.dispatchEvent({type:'change'});await settle();assert.equal(h.inputs.net_per_unit.value,'.7');
+ for(const records of [[defaults,{...defaults,units_per_carton:50}],[null,defaults,{...defaults,net_per_unit:'.8'}]]){
+  h=await run(records);h.inputs.units_per_carton.value='42';
+  const load=h.all().find(n=>n.tag==='button'&&n.textContent==='Load saved packing settings');
+  await load.events.click[0]();
+  assert.equal(h.inputs.units_per_carton.value,'42','ambiguous settings overwrote manual value');
+  assert.equal(h.inputs.net_per_unit.value,'');
+  assert(h.all().some(n=>n.textContent&&n.textContent.includes('Multiple saved settings')));
+ }
+ h=await run([null,defaults]);await h.all().find(n=>n.tag==='button'&&n.textContent==='Load saved packing settings').events.click[0]();assert.equal(h.inputs.units_per_carton.value,'20');
  console.log('Packing suggestions: unique match, ambiguity, numeric validation, late response, manual edits and item changes passed.');
  const source=fs.readFileSync('app/main.py','utf8');const start=source.indexOf('function showPackingNextActions(');const end=source.indexOf('</script>',start);
  const document=new Element();document.body=new Element();document.documentElement={lang:'ko'};document.createElement=tag=>new Element(tag);document.getElementById=()=>null;
