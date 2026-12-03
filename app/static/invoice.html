@@ -194,7 +194,10 @@ async function loadCompany(){
     companies.forEach((company, index) => {
         if(company && (company.name || company.address || company.email || company.phone)){
             const name = company.name || "Company";
-            sellerSelect.innerHTML += `<option value="${index}">${name}</option>`;
+            const option = document.createElement("option");
+            option.value = index;
+            option.textContent = name;
+            sellerSelect.appendChild(option);
         }
     });
 

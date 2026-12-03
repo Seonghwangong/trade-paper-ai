@@ -1,0 +1,7 @@
+2026-12-03 15:00 Asia/Seoul cloud execution
+Base origin/main and Render live c9bd8890d06d05f540f42706bb5b0dd11d8b1cd6. Read latest/reporting-policy/AGENTS/handoff; preserve prior fixes and local PAUSED/no schedule changes.
+Defect: Invoice company selector appended company names using innerHTML, parsing angle brackets and entities as markup instead of literal stored company names. A fictional Seller <West> &copy; & Co. label differs from the actual company field. Packing's prior literal label fixes did not cover this separate Invoice selector.
+Change: create option nodes with textContent and original record index; preserve existing sole-company auto selection and multiple-company explicit choice. No company data mutation.
+Validation: baseline focused test fails; final focused single/multiple selector test passes. setup invoice prefill and demo company prefill regression files pass. Fresh isolated Chromium verifies exact fictional seller label and auto-filled seller, actual Invoice→Packing save and both PDF200/readable; original Invoice bytes unchanged and44protected files unchanged by hash. Artifacts private:/workspace/work/invoice-company-label-qa.
+Client-only HTML change; full Python backend suite not rerun. No production/customer/existingtest data writes,real AI/payment/mail/promotion,new service/security/costs. git diff --check passed.
+Commit/push/Render live+health evidence and internal handoff outcome saved after commit in private dated development records, not asserted complete by this precommit document.
