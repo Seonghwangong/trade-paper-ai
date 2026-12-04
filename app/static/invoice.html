@@ -139,7 +139,9 @@ async function loadProducts(){
 }
 
 let productSuggestTimer;
+let productSuggestVersion = 0;
 function applyProduct(product){
+    ++productSuggestVersion;
     document.getElementById("item1").value = product.name || "";
     document.getElementById("price1").value = product.unit_price ?? "";
     document.getElementById("hs1").value = product.hs_code || "";
@@ -148,16 +150,18 @@ function applyProduct(product){
     document.getElementById("product-suggestions").replaceChildren(); calculateTotal();
 }
 async function suggestProducts(){
+    const requestVersion = ++productSuggestVersion;
     const query = document.getElementById("item1").value.trim();
     const area = document.getElementById("product-suggestions"); area.replaceChildren();
     if(!query) return;
     const response = await fetch('/product-suggestions?q=' + encodeURIComponent(query));
     const matches = await response.json();
+    if(requestVersion !== productSuggestVersion || document.getElementById("item1").value.trim() !== query) return;
     matches.forEach(product => { const button=document.createElement('button'); button.type='button';
         button.textContent=[product.name, product.hs_code && 'HS ' + product.hs_code, product.origin, product.unit].filter(Boolean).join(' · ') + (product.name.toLowerCase()===query.toLowerCase()?'':' — suggestion');
         button.addEventListener('click',()=>applyProduct(product)); area.appendChild(button); });
 }
-document.getElementById("item1").addEventListener("input",()=>{clearTimeout(productSuggestTimer);productSuggestTimer=setTimeout(suggestProducts,180);});
+document.getElementById("item1").addEventListener("input",()=>{++productSuggestVersion;document.getElementById("product-suggestions").replaceChildren();clearTimeout(productSuggestTimer);productSuggestTimer=setTimeout(suggestProducts,180);});
 
 function selectProduct(number){
     const index = document.getElementById("product" + number).value;

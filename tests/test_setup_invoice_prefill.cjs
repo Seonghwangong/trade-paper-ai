@@ -9,7 +9,7 @@ function fixture(search='?flow=setup'){
  field('currency').value='USD';
  const ctx=vm.createContext({URLSearchParams,window:{location:{search}},
   document:{getElementById:field,dispatchEvent(){}},Event:class{},
-  setupEdited:new Set(),calculateTotal(){},
+  setupEdited:new Set(),productSuggestVersion:0,calculateTotal(){},
   buyers:[{name:'Buyer A',address:'Saved address',email:'buyer@example.com',default_currency:'EUR'}],
   products:[{name:'Cup',hs_code:'691110',unit_price:'0',origin:'KR',unit:'PCS'}],
  });
