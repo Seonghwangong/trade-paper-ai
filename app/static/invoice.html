@@ -225,9 +225,14 @@ async function loadCompany(){
 }
 
 async function loadBuyers(){
-    const response = await fetch("/buyer-data");
-    buyers = await response.json();
-    if(!Array.isArray(buyers)) buyers = [];
+    try{
+        const response = await fetch("/buyer-data");
+        if(!response.ok) throw new Error("Buyer list unavailable");
+        const data = await response.json();
+        buyers = Array.isArray(data) ? data : [];
+    }catch(e){
+        buyers = [];
+    }
 
     const buyerCompanySelect = document.getElementById("buyerCompanySelect");
     buyerCompanySelect.innerHTML = '<option value="">Select Buyer Company</option>';
