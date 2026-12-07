@@ -78,6 +78,7 @@ button{padding:16px;background:#111827;color:white;border:none;border-radius:12p
 <option value="">Select Product Master</option>
 </select>
 
+<p id="product-load-status" role="status" hidden></p>
 <input id="item1" list="product-name-options" autocomplete="off" placeholder="Product Name">
 <datalist id="product-name-options"></datalist>
 <div id="product-suggestions" role="status" aria-live="polite"></div>
@@ -114,14 +115,22 @@ function getPiNoFromUrl(){
 }
 
 async function loadProducts(){
+    let available = true;
     try{
         const response = await fetch("/product-data");
         if(!response.ok) throw new Error("Product list unavailable");
         const data = await response.json();
-        products = Array.isArray(data) ? data : [];
+        if(!Array.isArray(data)) throw new Error("Product list unavailable");
+        products = data;
     }catch(e){
         products = [];
+        available = false;
     }
+    const status = document.getElementById("product-load-status");
+    status.hidden = available;
+    status.textContent = available ? "" : (document.documentElement?.lang === "ko"
+        ? "저장 품목을 불러오지 못했습니다. 아래에 직접 입력하거나 페이지를 새로고침해 주세요."
+        : "Saved products unavailable. Enter item details below or reload the page.");
 
     const select = document.getElementById("product1");
     select.innerHTML = '<option value="">Select Product Master</option>';
