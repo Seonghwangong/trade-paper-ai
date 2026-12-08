@@ -44,10 +44,10 @@ function bindCompletion(f){
    if(url==="/invoice")return {ok:true,status:200,json:async()=>({invoice_no:"INV-FICTIONAL"})};
    return {ok:true,headers:{get:()=>"application/pdf"},blob:async()=>({size:20})};
  };
- new Function("window","document","fetch","getItems","validateInvoiceItemFields","URLSearchParams",
+ new Function("window","document","fetch","getItems","validateInvoiceItemFields","URLSearchParams","loadProformaPrefill",
    "clearWorkflowMessage","showWorkflowError","workflowErrorMessage","workflowMessageArea",
    "showShipmentReturn","showInvoiceNextActions",read("app/static/invoice-complete.js"))(
-   window,f.document,fetch,f.api.getItems,f.api.validate,Params,()=>{},m=>errors.push(m),
+   window,f.document,fetch,f.api.getItems,f.api.validate,Params,f.api.loadProformaPrefill,()=>{},m=>errors.push(m),
    async()=>"error",()=>f.document.createElement("div"),()=>{},()=>{});
  return {window,calls,errors};
 }

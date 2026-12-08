@@ -347,6 +347,7 @@ async function loadProformaPrefill(){
     const piNo = getPiNoFromUrl();
     if(!piNo) return;
 
+    loadProformaPrefill.ready = false;
     const response = await fetch("/proforma-data/" + encodeURIComponent(piNo));
     if(!response.ok) return;
 
@@ -380,6 +381,7 @@ async function loadProformaPrefill(){
     document.getElementById("unit1").value = firstItem.unit || "";
 
     calculateTotal();
+    loadProformaPrefill.ready = true;
 }
 
 function applyDemoPrefill(){

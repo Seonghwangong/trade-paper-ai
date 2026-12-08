@@ -36,6 +36,11 @@
     const lockedFields = [];
     try {
       if (!savedNumber) {
+        if (new URLSearchParams(window.location.search).get("pi_no") &&
+            (typeof loadProformaPrefill !== "function" || loadProformaPrefill.ready !== true)) {
+          showWorkflowError(label("Proforma items are not ready. Wait for loading to finish; if it failed, reload the page before saving.", "견적송장 품목을 아직 불러오지 못했습니다. 완료될 때까지 기다려 주세요. 실패했다면 페이지를 새로고침한 뒤 저장해 주세요."));
+          return;
+        }
         for (const id of ['qty1', 'price1']) {
           if (!document.getElementById(id).reportValidity()) {
             showWorkflowError(label('Enter quantity and unit price. Enter zero explicitly when intended.', '수량과 단가를 입력해 주세요. 0은 직접 입력해야 합니다.'));
