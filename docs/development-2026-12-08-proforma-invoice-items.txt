@@ -1,0 +1,20 @@
+2026-12-08: Preserve every PI item in the new Invoice workflow
+Base main/live 4fdcae763ca3856f2b8aad4b02798e3790045924.
+Confirmed defect: loadProformaPrefill only displayed the first item and getItems only submitted that item.
+Change: render all later PI items with editable name/HS/origin/unit/quantity/price fields, include every row
+in total and save payload, retain explicit zero and leave missing quantities/prices blank.
+Validate extra required fields before saving. No automatic save, finalization or email.
+First item's available origin/unit preserved too. Extra fields use stable name/id for existing draft capture.
+Single-item manual entry remains unchanged. Static script version updated.
+No new general multi-item add/delete UI or claim of fully rendered browser validation.
+
+Validation: production inline JS and invoice-complete.js executed against isolated DOM/fetch fixtures.
+Old source fails 'later PI items lost'; fixed source passes 10 behavioral scenarios, including real save
+handler payload, PDF request, duplicate-save prevention and incomplete-item blocking.
+Existing Node tests for currency/catalog/completion/suggestion/setup also pass.
+Combined Node runner:35 passing test entries (new 10-scenario script is one entry), zero failures.
+No full Python suite, live customer write or browser screenshot claimed.
+Local HTTP listener denied; CUA local browser unavailable; no bypass.
+December8 cloud scheduled run failed startup; this separate manual execution used GitHub/Render tools.
+No customer records, payments, AI calls, email or schedules changed.
+Deployment/health and Rion handoff evidence stored privately.

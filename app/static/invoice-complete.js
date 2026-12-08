@@ -42,6 +42,10 @@
             return;
           }
         }
+        if (typeof validateInvoiceItemFields === 'function' && !validateInvoiceItemFields()) {
+          showWorkflowError(label('Review the additional items and enter each item name, quantity and unit price.', '추가 품목의 품목명·수량·단가를 확인해 주세요.'));
+          return;
+        }
         const params = new URLSearchParams(window.location.search);
         const data = Object.fromEntries(fieldIds.map(id => [id, document.getElementById(id).value]));
         data.items = getItems();

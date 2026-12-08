@@ -89,6 +89,8 @@ button{padding:16px;background:#111827;color:white;border:none;border-radius:12p
 <input id="price1" type="number" step="any" min="0" required inputmode="decimal" aria-label="Unit Price" placeholder="Unit Price" oninput="calculateTotal()">
 </div>
 
+<section id="invoice-extra-items" aria-label="Additional invoice items"></section>
+
 <div class="total" id="total">Total: USD 0</div>
 
 <div style="margin:16px 0">
@@ -192,15 +194,24 @@ function getItems(){
     const unit_price = Number(document.getElementById("price1").value || 0);
 
     if(!name) return [];
-    return [{
+    const items = [{
     name: name,
     hs_code: document.getElementById("hs1").value,
     origin: document.getElementById("origin1").value,
     unit: document.getElementById("unit1").value,
     quantity: quantity,
     unit_price: unit_price
-}];
-    }
+    }];
+    document.querySelectorAll("#invoice-extra-items .invoice-extra-item").forEach(row=>{
+        const read = key => row.querySelector('[data-invoice-field="' + key + '"]').value;
+        const number = key => read(key).trim() === "" ? "" : Number(read(key));
+        items.push({
+            name: read("name"), hs_code: read("hs_code"), origin: read("origin"),
+            unit: read("unit"), quantity: number("quantity"), unit_price: number("unit_price")
+        });
+    });
+    return items;
+}
 
 function calculateTotal(){
     const items = getItems();
@@ -283,6 +294,46 @@ function selectBuyerCompany(){
     document.dispatchEvent(new Event("tp:prefill-complete"));
 }
 
+
+function renderProformaItems(items){
+    const area = document.getElementById("invoice-extra-items");
+    area.replaceChildren();
+    const label = (en, ko) => document.documentElement.lang === "ko" ? ko : en;
+    const fields = [
+        ["name", "Item", "품목", "text"],
+        ["hs_code", "HS Code", "HS 코드", "text"],
+        ["origin", "Country of Origin", "원산지", "text"],
+        ["unit", "Unit", "단위", "text"],
+        ["quantity", "Quantity", "수량", "number"],
+        ["unit_price", "Unit Price", "단가", "number"]
+    ];
+    items.slice(1).forEach((item, index)=>{
+        const row = document.createElement("div");
+        row.className = "card invoice-extra-item";
+        const heading = document.createElement("h2");
+        heading.textContent = label("Item ", "품목 ") + (index + 2);
+        row.appendChild(heading);
+        fields.forEach(([key, en, ko, type])=>{
+            const id = "pi-item-" + (index + 2) + "-" + key;
+            const caption = document.createElement("label");
+            caption.htmlFor = id; caption.textContent = label(en, ko);
+            const input = document.createElement("input");
+            input.id = id; input.name = "extra_" + key;
+            input.type = type; input.setAttribute("data-invoice-field", key);
+            input.value = String((key === "quantity" ? (item.quantity ?? item.qty) : item[key]) ?? "");
+            input.required = key === "name" || type === "number";
+            if(type === "number"){ input.min = "0"; input.step = "any"; input.inputMode = "decimal"; }
+            input.addEventListener("input", calculateTotal);
+            row.appendChild(caption); row.appendChild(input);
+        });
+        area.appendChild(row);
+    });
+}
+
+function validateInvoiceItemFields(){
+    return Array.from(document.querySelectorAll("#invoice-extra-items input")).every(field => field.reportValidity());
+}
+
 async function loadProformaPrefill(){
     const piNo = getPiNoFromUrl();
     if(!piNo) return;
@@ -291,7 +342,9 @@ async function loadProformaPrefill(){
     if(!response.ok) return;
 
     const proforma = await response.json();
-    const firstItem = proforma.items && proforma.items.length > 0 ? proforma.items[0] : {};
+    const sourceItems = Array.isArray(proforma.items) ? proforma.items : [];
+    const firstItem = sourceItems[0] || {};
+    renderProformaItems(sourceItems);
 
     if(proforma.currency){
         document.getElementById("currency").value = proforma.currency;
@@ -312,8 +365,10 @@ async function loadProformaPrefill(){
 
     document.getElementById("item1").value = firstItem.name || "";
     document.getElementById("hs1").value = firstItem.hs_code || "";
-    document.getElementById("qty1").value = firstItem.qty || "";
+    document.getElementById("qty1").value = firstItem.quantity ?? firstItem.qty ?? "";
     document.getElementById("price1").value = firstItem.unit_price ?? "";
+    document.getElementById("origin1").value = firstItem.origin || "";
+    document.getElementById("unit1").value = firstItem.unit || "";
 
     calculateTotal();
 }
