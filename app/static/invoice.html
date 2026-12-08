@@ -66,6 +66,7 @@ button{padding:16px;background:#111827;color:white;border:none;border-radius:12p
 <option value="">Select Buyer Company</option>
 </select>
 
+<p id="buyer-load-status" role="status" hidden></p>
 <input id="buyer" placeholder="Buyer Name">
 <input id="buyer_address" placeholder="Buyer Address">
 <input id="buyer_email" placeholder="Buyer Email">
@@ -245,14 +246,22 @@ async function loadCompany(){
 }
 
 async function loadBuyers(){
+    let available = true;
     try{
         const response = await fetch("/buyer-data");
         if(!response.ok) throw new Error("Buyer list unavailable");
         const data = await response.json();
-        buyers = Array.isArray(data) ? data : [];
+        if(!Array.isArray(data)) throw new Error("Buyer list unavailable");
+        buyers = data;
     }catch(e){
         buyers = [];
+        available = false;
     }
+    const status = document.getElementById("buyer-load-status");
+    status.hidden = available;
+    status.textContent = available ? "" : (document.documentElement?.lang === "ko"
+        ? "저장 바이어를 불러오지 못했습니다. 아래에 직접 입력하거나 페이지를 새로고침해 주세요."
+        : "Saved buyers unavailable. Enter buyer details below or reload the page.");
 
     const buyerCompanySelect = document.getElementById("buyerCompanySelect");
     buyerCompanySelect.innerHTML = '<option value="">Select Buyer Company</option>';

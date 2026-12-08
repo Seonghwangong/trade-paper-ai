@@ -1,0 +1,8 @@
+2026-12-08 15:00Asia/Seoul actualcloudexecution
+Cloud execution restored; previous Dec7PM/Dec8AM blocked runs are backfilled from conversation evidence in private dated records (no development success claimed).
+Latest main and Renderlive261449f46c52d162e83b8ba3459a0ff8bf488feb. Read its Proforma all-items change and preserve it; do not duplicate prior development. Readlatest/reporting-policy/AGENTS/handoff; savedc8fd3c6/23dbe5b preserved,44c6c93 priorunavailable limitation unchanged.
+Usabilitygap: saved-buyer lookup failure is silently represented as an empty selector, confusing unavailable list with no saved buyers.
+Change: short EN/KO role=status direct-entry/reload guidance below buyer selector; successful emptylist stayssilent and nextsuccessclearsnotice. Inputnames/contactfields and all PI rows stay unchanged. No developer details or inferred quantity/weight/HS/date.
+Validation: two notice/recovery baseline tests fail. Finalbuyer2+setup10+catalog3+Proforma10=25passed. FreshisolatedChromiumbuyer503 verifies English/Korean notice,validproductchoicesload,directInvoice→Packing,bothPDF200/readable,no pageerrors;originalInvoicebytes/44protectedhashesunchanged. QAprivate/workspace/work/invoice-buyer-status-qa. Generic helper saved-buyer-summary inherited; no saved-buyer selection claim under503.
+FrontendHTML-only/fullPythonnotrerun. No customer/existingtest/productionwrites,realAI/payment/mail/promotion,newcost/service/security/schedule/localchanges. gitdiff--checkpassed.
+Final commit/push/live/health and pendinginternalhandoff recorded privately aftercommit; this report does not assert deployment completion.
