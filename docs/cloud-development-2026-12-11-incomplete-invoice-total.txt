@@ -1,0 +1,7 @@
+2026-12-11 09:00Asia/Seoul actualcloudexecution
+Baseorigin/main andRenderlivea674054726e0f64e78ac45b24bcacef9a9cdca23. Readlatest/reporting-policy/AGENTS/handoff. PriorPIall-items/readiness/loadstatusfixes retained; savedc8fd3c6/23dbe5bretained,44c6c93historicalunavailable unchanged.
+Defect: PI missing quantity/price staysblank but total multiplication coerces empty values to0,showing a confirmed zero or partial total while numeric review is incomplete. First manual blank numbers similarly showzero.
+Fix: detect missing/nonfinite numeric inputs across first and extraitems; show Total:currency — with shortEN/KOquantity/priceentryaction. Explicit0 remains numeric0; valid totals/currency unchanged. Typed data/payload/savevalidation unchanged,no inferred number/date/customs information.
+Validation: baseline incomplete-total regression fails. FinalProforma14+completion16=30behavioraltests plus invoice_currency_checks.cjs pass. FreshisolatedChromium held2itemPIwithblanksecondprice: displays—/entryaction;enterfictionalprice5 explicitly→totalUSD26;saveonce,twoInvoice/PackingPDF200/readable. SourcePI/Invoicebytesand44protectedhashesunchanged. QAprivate/workspace/work/invoice-incomplete-total-qa.
+FrontendHTML-only;fullPythonnotrerun. No customer/existingtest/productionwrites,realAI/payment/mail/promotion,newcost/service/security/schedule/localchanges. gitdiff--checkpassed.
+Commit/main/live/health and pendinginternalhandoff retained privately aftercommit;notassertedbythisprecommitrecord.

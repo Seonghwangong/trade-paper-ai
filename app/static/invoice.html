@@ -217,8 +217,16 @@ function getItems(){
 
 function calculateTotal(){
     const items = getItems();
-    const total = items.reduce((sum, item) => sum + item.quantity * item.unit_price, 0);
     const currency = document.getElementById("currency").value.trim().toUpperCase() || "USD";
+    const incomplete = !items.length || ["qty1", "price1"].some(id => String(document.getElementById(id).value).trim() === "") ||
+        items.some(item => item.quantity === "" || item.unit_price === "" ||
+            !Number.isFinite(item.quantity) || !Number.isFinite(item.unit_price));
+    if(incomplete){
+        document.getElementById("total").textContent = "Total: " + currency + " — · " +
+            (document.documentElement?.lang === "ko" ? "수량과 단가를 입력해 주세요." : "Enter quantities and unit prices.");
+        return;
+    }
+    const total = items.reduce((sum, item) => sum + item.quantity * item.unit_price, 0);
     document.getElementById("total").textContent = "Total: " + currency + " " + total;
 }
 

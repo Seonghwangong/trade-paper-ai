@@ -144,6 +144,16 @@ async function run(){
  await test("successful PI load clears the source status",async()=>{
    const f=fixture(sample);await f.api.loadProformaPrefill();assert(f.elements["proforma-load-status"].hidden===true,"loading notice persisted");assert(f.elements["proforma-load-status"].textContent==="","stale failure message persisted");
  });
+ await test("missing numeric values never display a confirmed zero or partial total",async()=>{
+   for(const items of [[{name:'First',qty:'',unit_price:'3'}],[sample.items[0],{name:'Later',qty:'4',unit_price:''}],[sample.items[0],{name:'Later',qty:'',unit_price:'5'}]]){
+     const f=fixture({...sample,items});await f.api.loadProformaPrefill();
+     assert(f.elements.total.textContent.includes('—'),"missing value shown as confirmed total");
+     assert(f.elements.total.textContent.includes('수량과 단가'),"next action missing");
+   }
+ });
+ await test("explicit zero produces a confirmed zero total",async()=>{
+   const f=fixture({...sample,items:[{name:'Free sample',qty:0,unit_price:0}]});await f.api.loadProformaPrefill();assert(f.elements.total.textContent==='Total: EUR 0',"explicit zero treated as missing");
+ });
  output(count+" tests passed");
 }
 run().catch(e=>{output("FAIL "+String(e)+"\n"+String(e.stack||""));if(node)process.exitCode=1;else quit(1);});
