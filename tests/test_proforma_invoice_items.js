@@ -4,7 +4,7 @@ const read = node ? p=>require("node:fs").readFileSync(p,"utf8") : readFile;
 const output = node ? console.log : print;
 const html=read("app/static/invoice.html");
 function assert(ok,message){if(!ok)throw Error(message);}
-function fixture(payload){
+function fixture(payload, responseFactory){
   const elements={},requests=[];
   function element(tag="input"){
     return {tag,value:"",children:[],attrs:{},style:{},required:false,type:"text",scrollIntoView(){},
@@ -16,7 +16,7 @@ function fixture(payload){
     };
   }
   for(const id of ["currency","seller","seller_address","seller_email","seller_phone","buyer","buyer_address","buyer_email",
-      "item1","hs1","origin1","unit1","qty1","price1","total","invoice-extra-items"])elements[id]=element();
+      "item1","hs1","origin1","unit1","qty1","price1","total","invoice-extra-items","proforma-load-status"])elements[id]=element();
   const document={documentElement:{lang:"ko"},getElementById:id=>elements[id],createElement:element,
     querySelectorAll(selector){
       const rows=elements["invoice-extra-items"].children;
@@ -29,7 +29,7 @@ function fixture(payload){
     .map(name=>name==="getItems" ? html.match(/function getItems\([^]*?(?=\nfunction calculateTotal)/)[0] : (html.match(new RegExp("(?:async )?function "+name+"\\([^]*?\\n}"))?.[0]||"")).join("\n");
   const api=new Function("document","fetch","companies","getPiNoFromUrl",parts+
     ";return {getItems,calculateTotal,loadProformaPrefill,validate:typeof validateInvoiceItemFields==='function'?validateInvoiceItemFields:()=>true};"
-  )(document,async url=>{requests.push(url);return {ok:true,json:async()=>payload};},[],()=>"PI-FICTIONAL");
+  )(document,async url=>{requests.push(url);return responseFactory ? responseFactory() : {ok:true,json:async()=>payload};},[],()=>"PI-FICTIONAL");
   return {api,elements,requests,document};
 }
 
@@ -131,6 +131,18 @@ async function run(){
    await f.api.loadProformaPrefill();const c=bindCompletion(f);await c.window.saveInvoice();
    assert(c.calls.length===0,"incomplete document was sent");
    assert(c.errors.length===1,"missing review guidance");
+ });
+ await test("PI failures show recovery guidance, preserve typed data and block readiness",async()=>{
+   for(const factory of [()=>({ok:false}),()=>{throw Error('offline')},()=>({ok:true,json:async()=>{throw Error('bad JSON')}})]){
+     const f=fixture(sample,factory);f.elements.item1.value="Typed item";await f.api.loadProformaPrefill();
+     assert(f.api.loadProformaPrefill.ready===false,"failed source became ready");
+     assert(f.elements.item1.value==="Typed item","failed fetch replaced typed item");
+     assert(f.elements["proforma-load-status"].hidden===false,"failure notice missing");
+     assert(f.elements["proforma-load-status"].textContent.includes("새로고침"),"recovery action missing");
+   }
+ });
+ await test("successful PI load clears the source status",async()=>{
+   const f=fixture(sample);await f.api.loadProformaPrefill();assert(f.elements["proforma-load-status"].hidden===true,"loading notice persisted");assert(f.elements["proforma-load-status"].textContent==="","stale failure message persisted");
  });
  output(count+" tests passed");
 }

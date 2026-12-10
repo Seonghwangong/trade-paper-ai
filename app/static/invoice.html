@@ -31,6 +31,7 @@ button{padding:16px;background:#111827;color:white;border:none;border-radius:12p
 
 <body>
 <div class="container">
+<p id="proforma-load-status" role="status" hidden></p>
 
 <a class="back" href="/">
 <button>← Dashboard</button>
@@ -348,40 +349,50 @@ async function loadProformaPrefill(){
     if(!piNo) return;
 
     loadProformaPrefill.ready = false;
-    const response = await fetch("/proforma-data/" + encodeURIComponent(piNo));
-    if(!response.ok) return;
+    const status = document.getElementById("proforma-load-status");
+    const sourceLabel = (en, ko) => document.documentElement.lang === "ko" ? ko : en;
+    status.hidden = false;
+    status.textContent = sourceLabel("Loading Proforma items. Review them before completing the invoice.", "견적송장 품목을 불러오는 중입니다. 불러온 내용을 검토한 뒤 송장을 완성해 주세요.");
+    try{
+        const response = await fetch("/proforma-data/" + encodeURIComponent(piNo));
+        if(!response.ok) throw new Error("Proforma unavailable");
 
-    const proforma = await response.json();
-    const sourceItems = Array.isArray(proforma.items) ? proforma.items : [];
-    const firstItem = sourceItems[0] || {};
-    renderProformaItems(sourceItems);
+        const proforma = await response.json();
+        const sourceItems = Array.isArray(proforma.items) ? proforma.items : [];
+        const firstItem = sourceItems[0] || {};
+        renderProformaItems(sourceItems);
 
-    if(proforma.currency){
-        document.getElementById("currency").value = proforma.currency;
+        if(proforma.currency){
+            document.getElementById("currency").value = proforma.currency;
+        }
+
+        document.getElementById("seller").value = proforma.seller || "";
+
+        const matchedCompany = companies.find(company => company.name === proforma.seller);
+        if(matchedCompany){
+            document.getElementById("seller_address").value = matchedCompany.address || "";
+            document.getElementById("seller_email").value = matchedCompany.email || "";
+            document.getElementById("seller_phone").value = matchedCompany.phone || "";
+        }
+
+        document.getElementById("buyer").value = proforma.buyer || "";
+        document.getElementById("buyer_address").value = proforma.buyer_address || "";
+        document.getElementById("buyer_email").value = proforma.buyer_email || "";
+
+        document.getElementById("item1").value = firstItem.name || "";
+        document.getElementById("hs1").value = firstItem.hs_code || "";
+        document.getElementById("qty1").value = firstItem.quantity ?? firstItem.qty ?? "";
+        document.getElementById("price1").value = firstItem.unit_price ?? "";
+        document.getElementById("origin1").value = firstItem.origin || "";
+        document.getElementById("unit1").value = firstItem.unit || "";
+
+        calculateTotal();
+        loadProformaPrefill.ready = true;
+        status.hidden = true;
+        status.textContent = "";
+    }catch(e){
+        status.textContent = sourceLabel("Could not load Proforma items. Reload this page before reviewing and saving the invoice.", "견적송장 품목을 불러오지 못했습니다. 페이지를 새로고침한 뒤 내용을 검토하고 송장을 저장해 주세요.");
     }
-
-    document.getElementById("seller").value = proforma.seller || "";
-
-    const matchedCompany = companies.find(company => company.name === proforma.seller);
-    if(matchedCompany){
-        document.getElementById("seller_address").value = matchedCompany.address || "";
-        document.getElementById("seller_email").value = matchedCompany.email || "";
-        document.getElementById("seller_phone").value = matchedCompany.phone || "";
-    }
-
-    document.getElementById("buyer").value = proforma.buyer || "";
-    document.getElementById("buyer_address").value = proforma.buyer_address || "";
-    document.getElementById("buyer_email").value = proforma.buyer_email || "";
-
-    document.getElementById("item1").value = firstItem.name || "";
-    document.getElementById("hs1").value = firstItem.hs_code || "";
-    document.getElementById("qty1").value = firstItem.quantity ?? firstItem.qty ?? "";
-    document.getElementById("price1").value = firstItem.unit_price ?? "";
-    document.getElementById("origin1").value = firstItem.origin || "";
-    document.getElementById("unit1").value = firstItem.unit || "";
-
-    calculateTotal();
-    loadProformaPrefill.ready = true;
 }
 
 function applyDemoPrefill(){
