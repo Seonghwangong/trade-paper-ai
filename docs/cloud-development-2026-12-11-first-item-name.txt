@@ -1,0 +1,7 @@
+2026-12-11 15:00Asia/Seoul actualcloudexecution
+Baseorigin/main andRenderlive23874ed78db57230555f4b2eff27d606a6bb7baa. Readlatest/reporting-policy/AGENTS/handoff;priorfixes/savedcommitsretained,44c6c93historicalunavailable unchanged.
+Defect: clearing first PI item name leaves additional rows visible but getItems returns[]. Complete checks only numeric fields/extra rows,so sends empty items to server and receives latevalidationfailure instead of guiding the specific missing field.
+Fix: mark first item name required/accessibly labeled and validate nonblank trimmed name before locking fields or submitting;shortEN/KOfirst-name action;correction restores normalcompletion. Extra names/quantities/prices and original snapshots unchanged. Staticassetversionbumped with original mixedlineendings preserved.
+Baselineblankname regression sends2requests instead0. Finalcompletion17+Proforma14=31behaviorspass. FreshisolatedChromium2itemPI: clearfirstnameandwhitespace,clickcomplete,notice/noPOST;secondname/qty4preserved;restorefirstname,saveonce,bothitemsretained,Invoice/Packing/twoPDF200/readablepassed. OriginalPI/Invoicebytes/44protectedhashesunchanged. QAprivate/workspace/work/invoice-first-name-qa.
+Frontendvalidation/assetversion only;fullPythonnotrerun,no customer/existingtest/productionwrites,realAI/payment/mail/promotion,newcost/service/security/schedule/localchanges. gitdiff--checkpassed.
+Commit/main/live/health and pendinginternalhandoff retained privately aftercommit;notclaimedbythisprecommitrecord.

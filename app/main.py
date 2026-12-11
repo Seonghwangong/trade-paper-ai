@@ -623,7 +623,7 @@ function showPackingNextActions(packingNo,invoiceNo){
 """
     if kind == "invoice":
         behavior = """
-<script src="/static/invoice-complete.js?v=20261209-pi-ready"></script>
+<script src="/static/invoice-complete.js?v=20261211-item-name"></script>
 """
     else:
         behavior = """
