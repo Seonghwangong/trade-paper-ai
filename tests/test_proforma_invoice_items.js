@@ -160,6 +160,11 @@ async function run(){
    const c=bindCompletion(f);await c.window.saveInvoice();assert(c.calls.length===0,"whitespace row submitted");assert(f.elements.item1.value==="First","first row changed");assert(String(row.querySelector('[data-invoice-field="quantity"]').value)==="4","quantity changed");
    row.querySelector('[data-invoice-field="name"]').value="Second";await c.window.saveInvoice();assert(c.calls.filter(r=>r.url==="/invoice").length===1,"correction failed");
  });
+ await test("negative quantities and prices never display a confirmed total",async()=>{
+   for(const items of [[{name:'First',qty:-1,unit_price:3}],[{name:'First',qty:2,unit_price:-3}],[sample.items[0],{name:'Later',qty:-4,unit_price:5}]]){
+     const f=fixture({...sample,items});await f.api.loadProformaPrefill();assert(f.elements.total.textContent.includes('—'),"negative input displayed a confirmed total");assert(f.elements.total.textContent.includes('확인'),"correction action missing");
+   }
+ });
  output(count+" tests passed");
 }
 run().catch(e=>{output("FAIL "+String(e)+"\n"+String(e.stack||""));if(node)process.exitCode=1;else quit(1);});

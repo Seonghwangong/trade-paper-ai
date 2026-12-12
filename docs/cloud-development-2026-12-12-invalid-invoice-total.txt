@@ -1,0 +1,7 @@
+2026-12-12 15:00Asia/Seoul actualweekendcloudexecution
+Baseorigin/main/Renderliveb7541ce284f87302527c9181bd851c63d2b33344. Readlatest/reporting-policy/AGENTS/handoff;priorfixes/savedcommitsretained,44c6c93historicalunavailable unchanged.
+Defect: negativequantity/price is already invalid for saving, butcalculateTotal displays its negative/partial arithmetic as a confirmed total. Prior missing-value display fix did not cover negative entries.
+Fix: suppress confirmed total whenever any first/additionalitemquantity/price is negative;show—/shortEN/KOcheckaction. Missing-valueentryactionandexplicitzero/validtotalsremain unchanged. No changes to typednumbers/payload or servervalidation, no inferred values.
+Baselineinvalidtotaltestfails. FinalProforma16+completion17=33behaviorspluscurrencyregressionpass. FreshisolatedChromiumvalid2itemPI: firstqty-1 andsecondprice-5 each show—/correctionaction andcompletionposts0;restoreexplicit2/5→USD26,singlePOST,Invoice/Packing/twoPDF200/readablepassed. OriginalPI/Invoicebytes/44protectedhashesunchanged. QAprivate/workspace/work/invoice-invalid-total-qa.
+FrontendHTML-only/fullPythonnotrerun,no customer/existingtest/productionwrites,realAI/payment/mail/promotion,newcost/service/security/schedule/localchanges. gitdiff--checkpassed.
+Finalcommit/main/live/health andpendinginternalhandoff recordedprivatelyaftercommit;weekendfinalreportsuppressed,queuefornextweekday.
