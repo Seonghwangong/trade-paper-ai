@@ -100,6 +100,7 @@ def _excel_date(value, date1904):
 def parse_rows(rows):
     fields, items, warnings = {}, [], []
     headers = None
+    header_width = 0
     skipped = 0
     raw_lines = []
     pending_meta = {}
@@ -133,6 +134,7 @@ def parse_rows(rows):
                 headers = None
             else:
                 headers = mapped
+                header_width = len(cells)
                 for currency in header_currencies:
                     remember('currency', currency)
             pending_meta = {}
@@ -175,6 +177,11 @@ def parse_rows(rows):
         # whole cell to be a total label, optionally followed by its amount.
         if re.fullmatch(r'(?:grand\s*total|sub\s*total|total|합계|총계)\s*(?::\s*)?(?:(?:[A-Z]{3}|[$€£₩])?\s*[\d,.]+(?:\s*[A-Z]{3})?)?', cells[0], re.I):
             headers = None
+            continue
+        # Extra nonempty cells can indicate a broken delimiter/column shift.
+        # Retain the original row for review instead of assigning wrong numbers.
+        if any(cells[header_width:]):
+            skipped += 1
             continue
         item = {key: cells[i] if i < len(cells) else '' for i, key in headers.items()}
         for key in META:

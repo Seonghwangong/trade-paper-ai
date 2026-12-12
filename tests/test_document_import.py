@@ -427,3 +427,28 @@ def test_duplicate_header_prices_stay_ambiguous_and_product_currency_is_not_infe
     result = subject.parse_rows([['Description', 'Qty', 'Unit Price'], ['Unit Price (USD)', '2', '3']])
     assert result['fields']['currency'] == ''
     assert result['items'][0]['name'] == 'Unit Price (USD)'
+
+
+def test_unquoted_csv_group_separator_cannot_shift_quantity_into_price():
+    source = b'Description,Qty,Unit Price\nGood item,2,3\nGloves,1,000,8.50\n'
+    rows, _, _ = subject.spreadsheet_rows(source, 'source.csv')
+    draft = subject.parse_rows(rows)
+    assert [item['name'] for item in draft['items']] == ['Good item']
+    assert draft['items'][0]['quantity'] == '2'
+    assert 'unrecognized_rows' in draft['warnings']
+    assert 'Gloves\t1\t000\t8.50' in draft['source_text']
+
+
+def test_quoted_groups_and_explicit_extra_columns_remain_reviewable():
+    source = b'Description,Qty,Unit Price\nGloves,"1,000",8.50\n'
+    rows, _, _ = subject.spreadsheet_rows(source, 'source.csv')
+    draft = subject.parse_rows(rows)
+    assert draft['items'][0]['quantity'] == '1000'
+    assert draft['items'][0]['unit_price'] == '8.50'
+    assert 'unrecognized_rows' not in draft['warnings']
+    declared = subject.parse_rows([['Description', 'Qty', 'Unit Price', 'Note'], ['Gloves', '2', '3', 'Original note']])
+    assert declared['items'][0]['quantity'] == '2'
+    assert 'unrecognized_rows' not in declared['warnings']
+    trailing = subject.parse_rows([['Description', 'Qty', 'Unit Price'], ['Gloves', '2', '3', '']])
+    assert trailing['items'][0]['quantity'] == '2'
+    assert 'unrecognized_rows' not in trailing['warnings']
