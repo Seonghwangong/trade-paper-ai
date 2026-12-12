@@ -349,7 +349,13 @@ function renderProformaItems(items){
 }
 
 function validateInvoiceItemFields(){
-    return Array.from(document.querySelectorAll("#invoice-extra-items input")).every(field => field.reportValidity());
+    return Array.from(document.querySelectorAll("#invoice-extra-items input")).every(field => {
+        if(field.name === "extra_name" && !field.value.trim()){
+            field.focus?.();
+            return false;
+        }
+        return field.reportValidity();
+    });
 }
 
 async function loadProformaPrefill(){

@@ -11,7 +11,7 @@ function fixture(payload, responseFactory){
       appendChild(n){this.children.push(n);},replaceChildren(...n){this.children=n;},
       setAttribute(k,v){this.attrs[k]=v;},addEventListener(){},
       querySelector(selector){const key=selector.match(/data-invoice-field="([^"]+)"/)[1];return this.children.find(c=>c.attrs["data-invoice-field"]===key);},
-      reportValidity(){return (!this.required || String(this.value).trim()!=="") &&
+      reportValidity(){return (!this.required || String(this.value)!=="") &&
         (this.type!=="number" || (Number.isFinite(Number(this.value)) && Number(this.value)>=0));}
     };
   }
@@ -153,6 +153,12 @@ async function run(){
  });
  await test("explicit zero produces a confirmed zero total",async()=>{
    const f=fixture({...sample,items:[{name:'Free sample',qty:0,unit_price:0}]});await f.api.loadProformaPrefill();assert(f.elements.total.textContent==='Total: EUR 0',"explicit zero treated as missing");
+ });
+ await test("whitespace-only later item names block completion and preserve reviewed rows",async()=>{
+   const f=fixture(sample);await f.api.loadProformaPrefill();const row=f.elements["invoice-extra-items"].children[0];row.querySelector('[data-invoice-field="name"]').value="   ";
+   assert(!f.api.validate(),"native required accepted whitespace-only name");
+   const c=bindCompletion(f);await c.window.saveInvoice();assert(c.calls.length===0,"whitespace row submitted");assert(f.elements.item1.value==="First","first row changed");assert(String(row.querySelector('[data-invoice-field="quantity"]').value)==="4","quantity changed");
+   row.querySelector('[data-invoice-field="name"]').value="Second";await c.window.saveInvoice();assert(c.calls.filter(r=>r.url==="/invoice").length===1,"correction failed");
  });
  output(count+" tests passed");
 }

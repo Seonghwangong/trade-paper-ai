@@ -1,0 +1,7 @@
+2026-12-12 09:00Asia/Seoul actualweekendcloudexecution
+Baseorigin/main/Renderlive7cf2400ff375e15a4db9a10919ac392932c1ea85. Readlatest/reporting-policy/AGENTS/handoff; priorfirst-nameguard andallPIitems retained,savedcommitsretained,44c6c93historicalunavailable unchanged.
+Defect: native HTMLrequired accepts whitespace-only text in extraPIitemnames,so additional-name validation lets such rows reach server and produce latevalidationfailure. Prior first-name trimguard did not cover extra rows. DOMfixture had incorrectly modeledrequiredusingtrim,maskingthisbrowserbehavior.
+Fix: trim-check extra_name before reportValidity;focusmissingrowanduseexistinglocalizedadditional-itemreviewmessage. Typedotherrows/quantities/prices unchanged. Fixture now modelsnative textrequired correctly.
+Baselinefocusedwhitespacecheckfails. FinalProforma15+completion17=32passingbehaviors. RealfreshChromium2itemPI proves nativecheckValiditytrueforwhitespace butourcompletionblockswithmessage/noPOSTandfocusesrow;firstname/qty4preserved;correctsecondname→singlePOST,Invoice/Packing/twoPDF200/readablepassed. OriginalPI/Invoicebytes/44protectedhashesunchanged. QAprivate/workspace/work/invoice-extra-name-qa.
+FrontendHTML-only/fullPythonnotrerun,no customer/existingtest/productionwrites,realAI/payment/mail/promotion,newcost/service/security/schedule/localchanges. gitdiff--checkpassed.
+Commit/main/live/health and pendinginternalhandoff retained privatelyaftercommit. Weekendfinalreport suppressed;queuefornextweekday.
