@@ -437,6 +437,7 @@ def test_unquoted_csv_group_separator_cannot_shift_quantity_into_price():
     assert draft['items'][0]['quantity'] == '2'
     assert 'unrecognized_rows' in draft['warnings']
     assert 'Gloves\t1\t000\t8.50' in draft['source_text']
+    assert 'column_mismatch' in draft['warnings']
 
 
 def test_quoted_groups_and_explicit_extra_columns_remain_reviewable():

@@ -181,6 +181,7 @@ def parse_rows(rows):
         # Extra nonempty cells can indicate a broken delimiter/column shift.
         # Retain the original row for review instead of assigning wrong numbers.
         if any(cells[header_width:]):
+            warnings.append('column_mismatch')
             skipped += 1
             continue
         item = {key: cells[i] if i < len(cells) else '' for i, key in headers.items()}
