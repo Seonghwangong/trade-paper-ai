@@ -96,7 +96,7 @@ def practice_documents(shipment: PracticeShipment, request: Request):
 COPY = {
     "en": {
         "title": "Try one shipment. No signup.",
-        "intro": "Change five numbers, then make a matching Invoice and Packing List. Use fictional numbers only.",
+        "intro": "Create an Invoice and Packing List with the example as it is, or change the numbers first. Use fictional data only.",
         "badge": "FREE PRACTICE · NO ACCOUNT",
         "shipment": "Your fictional shipment",
         "parties": "Sample Export Co. → Sample Import Co.",
@@ -122,7 +122,7 @@ COPY = {
     },
     "ko": {
         "title": "가입 없이, 가상 출하 한 건 체험",
-        "intro": "숫자 다섯 개를 바꾸고 Invoice와 Packing List를 함께 만들어 보세요. 가상 숫자만 사용해 주세요.",
+        "intro": "예시 그대로 송장과 포장명세서를 만들어 보세요. 숫자를 바꿔도 됩니다. 가상 값만 사용해 주세요.",
         "badge": "무료 체험 · 가입 불필요", "shipment": "가상 출하 정보",
         "parties": "가상 수출회사 → 가상 수입회사", "item": "가상 품목 · 면 티셔츠 · USD · 개(PCS)",
         "quantity": "수량 (개)", "price": "개당 가격 (USD)", "cartons": "박스 수",
