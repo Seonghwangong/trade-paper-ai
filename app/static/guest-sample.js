@@ -46,16 +46,23 @@
     clearDownloads(); status.textContent = ''; status.className = '';
     setTimeout(updateTotal, 0);
   });
+  function showError(message) {
+    status.className = 'error';
+    status.textContent = message;
+    status.scrollIntoView({block: 'nearest'});
+  }
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (fields.disabled || !form.reportValidity()) return;
     clearDownloads();
     const payload = Object.fromEntries(names.map(name => [name, document.getElementById(name).valueAsNumber]));
-    status.className = 'error';
-    if (payload.gross_weight < payload.net_weight) {status.textContent = status.dataset.weightError; return;}
-    if (payload.cartons > payload.quantity) {status.textContent = status.dataset.cartonError; return;}
+    if (payload.gross_weight < payload.net_weight) return showError(status.dataset.weightError);
+    if (payload.cartons > payload.quantity) return showError(status.dataset.cartonError);
     if (!started) {started = true; record('Practice Started');}
     fields.disabled = true; status.className = ''; status.textContent = status.dataset.busy;
+    const trigger = event.submitter;
+    const label = trigger && trigger.textContent;
+    if (trigger) trigger.textContent = status.dataset.busy;
     try {
       const query = new URLSearchParams({source, traffic});
       const response = await fetch('/try-sample/documents?' + query, {
@@ -69,13 +76,22 @@
         urls.push(url); links[index].href = url;
       });
       results.hidden = false; status.textContent = status.dataset.ready;
-      results.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+      results.focus({preventScroll: true});
+      results.scrollIntoView({block: 'start'});
     } catch (_) {
-      clearDownloads(); status.className = 'error'; status.textContent = status.dataset.error;
-    } finally {fields.disabled = false;}
+      clearDownloads(); showError(status.dataset.error);
+    } finally {
+      fields.disabled = false;
+      if (trigger) trigger.textContent = label;
+    }
   });
   links.forEach((link, index) => link.addEventListener('click', () => {
     if (link.hasAttribute('href')) record(index === 0 ? 'Practice Invoice Download Click' : 'Practice Packing Download Click');
   }));
   window.addEventListener('pagehide', clearDownloads);
+  // Only expose submission after the JSON handler is ready. If JS fails to load,
+  // the guide stays available and the browser won't put the numbers in a GET URL.
+  const fallback = document.getElementById('sample-fallback');
+  if (fallback) fallback.hidden = true;
+  form.hidden = false;
 })();
