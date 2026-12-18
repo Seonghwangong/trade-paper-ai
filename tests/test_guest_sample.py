@@ -124,3 +124,40 @@ def test_practice_actions_are_not_reported_as_additional_page_visits(monkeypatch
     assert metrics["pages"]["Practice Page"] == 1
     assert metrics["practice"] == {event: 1 for event in analytics.PRACTICE_EVENTS}
     assert sum(day["total"] for day in metrics["trend"]) == 1
+
+
+@pytest.mark.parametrize("lang", ["en", "ko"])
+def test_quick_start_uses_the_same_valid_prefilled_shipment(lang):
+    from html.parser import HTMLParser
+
+    class PracticeControls(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.controls = []
+            self.defaults = {}
+            self.in_fields = False
+
+        def handle_starttag(self, tag, attrs):
+            attr = dict(attrs)
+            if tag == "fieldset" and attr.get("id") == "practice-fields":
+                self.in_fields = True
+            if self.in_fields and tag == "input":
+                self.controls.append(attr["id"])
+                self.defaults[attr["name"]] = json.loads(attr["value"])
+            if self.in_fields and tag == "button" and attr.get("type") == "submit":
+                self.controls.append(attr["id"])
+
+        def handle_endtag(self, tag):
+            if tag == "fieldset":
+                self.in_fields = False
+
+    page = guest_sample.practice_page(lang).body.decode()
+    parser = PracticeControls()
+    parser.feed(page)
+    assert parser.controls == ["quick-generate", "quantity", "unit_price", "cartons",
+                               "net_weight", "gross_weight", "generate"]
+    assert 'id="sample-fallback"' in page
+    assert f'/getting-started?lang={lang}#sample-documents' in page
+    status, _, body = request("/try-sample/documents", parser.defaults)
+    assert status == 200
+    assert set(json.loads(body)) == {"invoice", "packing"}
