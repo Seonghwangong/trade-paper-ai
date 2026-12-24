@@ -13,3 +13,15 @@ assert.equal(fields.currency.value,'JPY'); assert.equal(fields.total.textContent
 fields.currency.value='<b>EUR</b>'; vm.runInContext('calculateTotal()',context);
 assert.equal(fields.total.textContent,'Total: <B>EUR</B> 50');
 console.log('Buyer default, preserve explicit currency, total update and text-only rendering passed.');
+// Decimal display must remove binary noise without hiding small valid amounts.
+fields.currency.value='USD';
+for (const [quantity,price,expected] of [
+ ['3','0.1','0.3'], ['1','0','0'], ['1','0.0000001','0.0000001'],
+ ['1','1.23456789','1.23456789'], ['1','123456789.123456','123,456,789.123456']
+]) {
+ fields.qty1.value=quantity; fields.price1.value=price;
+ vm.runInContext('calculateTotal()',context);
+ assert.equal(fields.total.textContent,'Total: USD '+expected);
+}
+fields.price1.value=''; vm.runInContext('calculateTotal()',context);
+assert.ok(fields.total.textContent.includes('—'));
