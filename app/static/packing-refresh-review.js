@@ -46,10 +46,20 @@
       };
       try {
         const response = await fetch(form.action, {method: 'POST', body: new FormData(form)});
-        if (response.ok && response.redirected) {
+        const action = new URL(form.action);
+        const destination = new URL(response.url || form.action, form.action);
+        const savedPath = action.pathname.replace('/packing-sync/', '/edit-packing/');
+        if (response.status === 401 || response.status === 403 || destination.pathname === '/login') {
+          blocked = true;
+          show(ko ? '로그인이 만료되었습니다. 입력 내용은 이 화면에 유지됩니다. 새 탭에서 로그인한 뒤 최신 비교를 확인하세요.'
+            : 'Your session expired. Your entries remain here. Sign in in a new tab, then review the latest comparison.',
+            ko ? '새 탭에서 로그인' : 'Sign in in a new tab',
+            '/login?next=' + encodeURIComponent(action.pathname + action.search));
+          const link = notice.querySelector('a');
+          link.target = '_blank'; link.rel = 'noopener';
+        } else if (response.ok && response.redirected && destination.origin === action.origin && destination.pathname === savedPath) {
           window.location.assign(response.url); return;
-        }
-        if (response.status === 409) {
+        } else if (response.status === 409) {
           blocked = true;
           show(ko ? '서류가 변경되었습니다. 입력한 중량은 이 화면에 남아 있습니다. 복사한 뒤 최신 비교를 다시 확인하세요.'
             : 'A document changed. Your entered weights remain here. Copy them, then review the latest comparison.',

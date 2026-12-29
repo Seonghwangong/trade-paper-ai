@@ -159,7 +159,7 @@ def attach_routes(router):
                 content += f'<label>{key.replace("_", " ").title()}<input name="{key}" type="number" min="{"1" if key == "carton" else "0.000001"}" max="100000000" step="{"1" if key == "carton" else "0.000001"}" required value="{esc(row.get(key))}"></label>'
             content += '</section>'
         content += '<p>All weights are shipment-line totals in kg. Check the actual packing before applying.</p><button type="submit">Apply reviewed Invoice changes</button></form>'
-        content += '<script src="/static/packing-refresh-review.js?v=20261228-stale-review" defer></script>'
+        content += '<script src="/static/packing-refresh-review.js?v=20261229-session-review" defer></script>'
         content += f'<p><a href="/edit-packing/{target}">Cancel</a></p><script src="/static/packing-assistant.js?v=20261101-flow" defer></script>'
         return HTMLResponse(page_shell('Refresh Packing List from Invoice', content), headers={'Cache-Control': 'no-store'})
 

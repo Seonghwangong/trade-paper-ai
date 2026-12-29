@@ -29,7 +29,7 @@ function enhanced(language='en') {
   querySelectorAll:()=>[{querySelector:s=>s.includes('net_weight')?net:gross}],
   querySelector:s=>s.startsWith('button')?button:notice,
   append:n=>notice=n, addEventListener:(e,fn)=>listeners[e]=fn, reportValidity:()=>true};
- const node=()=>({dataset:{},textContent:'',setAttribute(){},children:[],append(n){this.children.push(n)}});
+ const node=()=>({dataset:{},textContent:'',setAttribute(){},children:[],querySelector(){return this.children[0]},append(n){this.children.push(n)}});
  global.document={createElement:node}; global.FormData=class{};
  const navigated=[];global.window={location:{assign:url=>navigated.push(url)}};
  bind(form,language);
@@ -59,4 +59,19 @@ test('double submit during an outstanding apply sends only one request',async()=
  const ui=enhanced();let resolve,calls=0;global.fetch=()=>{calls++;return new Promise(r=>resolve=r)};
  const pending=ui.submit();await ui.submit();assert.equal(calls,1);
  resolve({status:409,ok:false});await pending;assert.equal(ui.button.disabled,true);
+});
+
+test('expired session preserves entries and offers sign-in in a separate tab instead of following login',async()=>{
+ for(const response of [{status:200,ok:true,redirected:true,url:'https://example.invalid/login?next=x'}, {status:401,ok:false}]){
+  const ui=enhanced('ko');let calls=0;global.fetch=async()=>{calls++;return response};
+  await ui.submit();await ui.submit();assert.equal(calls,1);assert.deepEqual(ui.navigated,[]);
+  assert.equal(ui.net.value,'3');assert.equal(ui.button.disabled,true);
+  assert.match(ui.notice().textContent,/로그인이 만료/);
+  const link=ui.notice().children[0];assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener');
+  assert.equal(link.href,'/login?next=%2Fpacking-sync%2FPK-FAKE');
+ }
+});
+test('unexpected redirected destinations never count as a saved Packing List',async()=>{
+ const ui=enhanced();global.fetch=async()=>({status:200,ok:true,redirected:true,url:'https://other.invalid/edit-packing/PK-FAKE'});
+ await ui.submit();assert.deepEqual(ui.navigated,[]);assert.equal(ui.button.disabled,true);
 });
