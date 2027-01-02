@@ -123,7 +123,20 @@ function addItem(values={},evidence={}){
  const article=document.createElement('article');article.className='item';const top=document.createElement('div');top.className='item-top';const title=document.createElement('b');title.textContent=t('items')+' '+($('items').children.length+1);const remove=document.createElement('button');remove.type='button';remove.textContent=t('remove');remove.addEventListener('click',()=>{article.remove();$('confirmed').checked=false;updateTotal();});top.append(title,remove);article.append(top,makeInput('name',values.name,evidence.name));const grid=document.createElement('div');grid.className='grid';for(const key of itemFields.slice(1))grid.append(makeInput(key,values[key],evidence[key]));article.append(grid);
  if(values.check_amount){const p=document.createElement('p');p.textContent=t('amount');p.style.color='#875a13';article.append(p);} $('items').append(article);updateTotal();
 }
-function updateTotal(){let total=0;for(const row of $('items').children){const q=Number(row.querySelector('[data-field=quantity]').value),p=Number(row.querySelector('[data-field=unit_price]').value);if(Number.isFinite(q*p))total+=q*p;}const currency=$('fields').querySelector('[data-field=currency]');$('total').textContent=t('total')+': '+(currency?.value||'')+' '+total.toLocaleString(ko?'ko-KR':'en-US',{maximumFractionDigits:6});$('item-count').textContent=$('items').children.length+(ko?'개 품목':($('items').children.length===1?' item':' items'));[...$('items').children].forEach((row,i)=>row.querySelector('b').textContent=t('items')+' '+(i+1));updateReviewIssues();}
+function updateTotal(){
+ const rows=[...$('items').children],currency=$('fields').querySelector('[data-field=currency]');
+ let total=0,ready=rows.length>0&&/^[A-Z]{3}$/.test(currency?.value||'');
+ for(const row of rows){
+  const rawQ=row.querySelector('[data-field=quantity]').value.trim(),rawP=row.querySelector('[data-field=unit_price]').value.trim();
+  const q=Number(rawQ),p=Number(rawP);
+  if(!rawQ||!rawP||!Number.isFinite(q)||!Number.isFinite(p)||q<0||p<0)ready=false;
+  else total+=q*p;
+ }
+ ready=ready&&Number.isFinite(total);
+ $('total').textContent=t('total')+': '+(currency?.value||'')+' '+(ready?total.toLocaleString(ko?'ko-KR':'en-US',{maximumFractionDigits:6}):'—');
+ $('item-count').textContent=rows.length+(ko?'개 품목':(rows.length===1?' item':' items'));
+ rows.forEach((row,i)=>row.querySelector('b').textContent=t('items')+' '+(i+1));updateReviewIssues();
+}
 function reviewIssues(){
  const rows=[...$('items').children],issues=[];
  for(const input of $('review-form').querySelectorAll('input:not([type=checkbox])')){
